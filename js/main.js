@@ -46,6 +46,15 @@
       site: 'https://maxodus126.github.io/Spotifast/',
       img: 'assets/img/logo-spotifast.png',
       tags: ['Spotify', 'Tool', 'Plugin']
+    },
+    {
+      id: 'p-lyra',
+      name: 'Lyra',
+      lang: 'Rust',
+      desc: 'Pemutar musik offline-first untuk desktop Windows dan Android. Streaming YouTube, impor playlist, lirik, equalizer — tanpa iklan dan tanpa akun.',
+      site: 'https://maxodus126.github.io/Lyra-Music/',
+      img: 'assets/img/logo-lyra.png',
+      tags: ['Musik', 'Rust', 'Tauri']
     }
   ];
 
