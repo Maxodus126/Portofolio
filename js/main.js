@@ -73,6 +73,7 @@
       projBlurb = $('proj-blurb'), projTags = $('proj-tags'),
       projStory = $('proj-story'), projSkip = $('proj-skip');
   var currentP = null;
+  var actionBtn = $('action-btn');
 
   // ---- State ----
   var STORAGE_KEY = 'maxodus-quest-v1';
@@ -591,6 +592,9 @@
   var gateLight = new THREE.PointLight(0xffb84d, 0.5, 12);
   gateLight.position.set(GATE_SPOT.x, 2.5, GATE_SPOT.z);
   scene.add(gateLight);
+  gateGroup.children.forEach(function (ch) {
+    if (ch.isMesh) tapTargets.push({ o: ch, kind: 'gate' });
+  });
 
   // guide orb
   var guideOrb = new THREE.Group();
@@ -600,6 +604,22 @@
   guideOrb.add(orbGlow);
   guideOrb.position.set(GUIDE_SPOT.x, 1.2, GUIDE_SPOT.z);
   scene.add(guideOrb);
+
+  // ---- Hit-test ketuk (mobile/desktop) ----
+  var tapTargets = [];
+  relicMeshes.forEach(function (rm) {
+    rm.group.children.forEach(function (ch) {
+      if (ch.isMesh || ch.isSprite) tapTargets.push({ o: ch, kind: 'relic', idx: rm.def.idx });
+    });
+  });
+  guideOrb.children.forEach(function (ch) { tapTargets.push({ o: ch, kind: 'guide' }); });
+  function findTap(obj) {
+    while (obj) {
+      for (var i = 0; i < tapTargets.length; i++) if (tapTargets[i].o === obj) return tapTargets[i];
+      obj = obj.parent;
+    }
+    return null;
+  }
 
   // ---- Rika ----
   function buildRika() {
@@ -690,6 +710,14 @@
     pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNDC, camera);
+    var thits = raycaster.intersectObjects(tapTargets, true);
+    if (thits.length) {
+      var tap = findTap(thits[0].object);
+      if (tap) {
+        if (tap.kind === 'guide') { doInteract('guide', null); walkTarget = null; return; }
+        if (tap.idx === activeIndex()) { doInteract('relic', projects[tap.idx]); walkTarget = null; return; }
+      }
+    }
     var hits = raycaster.intersectObject(base, false);
     if (hits.length) {
       var pt = hits[0].point;
@@ -728,8 +756,8 @@
   function allDone() { return activeIndex() < 0; }
 
   // ---- Interaksi ----
-  function tryInteract() {
-    if (nearGuide()) {
+  function doInteract(kind, p) {
+    if (kind === 'guide' || nearGuide()) {
       crackle();
       showDialog([
         { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
@@ -742,7 +770,7 @@
       ]);
       return;
     }
-    if (nearGate()) {
+    if (kind === 'gate' || nearGate()) {
       if (allDone()) { finale(); return; }
       crackle();
       showDialog([{ name: 'RUANG KENDALI', text: 'Gerbang ini masih terkunci.\nEnam mesin harus menyala dulu.', actions: [
@@ -750,11 +778,13 @@
       ] }]);
       return;
     }
-    var p = nearActive();
+    if (!p) p = nearActive();
     if (!p) return;
     crackle();
     showProjectCard(p);
   }
+
+  function tryInteract() { doInteract(null, null); }
 
   // ---- Finale ----
   function finale() {
@@ -834,9 +864,19 @@
       else if (nearGate()) { show = true; txt = allDone() ? 'Tekan E — masuki Ruang Kendali' : 'Gerbang terkunci'; }
       else if (nearActive()) { show = true; txt = 'Tekan E — periksa mesin'; }
     }
-    if (show) { promptText.textContent = txt; promptEl.classList.add('visible'); promptEl.hidden = false; }
-    else { promptEl.classList.remove('visible'); }
+    if (show) {
+      promptText.textContent = txt; promptEl.classList.add('visible'); promptEl.hidden = false;
+      var act = nearGuide() ? 'BICARA' : (nearGate() ? (allDone() ? 'MASUKI' : 'GERBANG') : 'PERIKSA');
+      actionBtn.textContent = act;
+      actionBtn.classList.add('visible'); actionBtn.hidden = false;
+    } else {
+      promptEl.classList.remove('visible');
+      actionBtn.classList.remove('visible');
+    }
   }
+  if (actionBtn) actionBtn.addEventListener('click', function () {
+    if (state === 'play') tryInteract();
+  });
 
   function tick() {
     var dt = Math.min(clock.getDelta(), 0.05);

@@ -131,6 +131,23 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .proj-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 
+/* ---------- Tombol aksi ---------- */
+.action-btn {
+  position: fixed; left: 50%; bottom: 22px; z-index: 28;
+  width: 72px; height: 72px; border-radius: 50%;
+  transform: translateX(-50%);
+  font-family: var(--head); font-weight: 800; font-size: 18px;
+  color: #1a1208;
+  background: linear-gradient(180deg, #ffc966, #f5a83c);
+  border: 2px solid rgba(0,0,0,.3);
+  box-shadow: 0 6px 0 rgba(0,0,0,.3), 0 12px 30px rgba(255,184,77,.35);
+  transition: transform .08s, box-shadow .08s, opacity .2s ease;
+  opacity: 0; pointer-events: none;
+}
+.action-btn.visible { opacity: 1; pointer-events: auto; }
+.action-btn:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+@media (pointer: fine) { .action-btn { display: none; } }
+
 /* ---------- Prompt interaksi ---------- */
 .prompt {
   position: fixed; left: 50%; top: 62%; z-index: 26;
