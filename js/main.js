@@ -53,7 +53,7 @@
       lang: 'Rust',
       desc: 'Dock liquid-glass untuk Windows 10/11. Refraksi wallpaper live, tidak cuma blur. Widget AI, musik, kalender, dan sistem.',
       site: 'https://maxodus126.github.io/Taskbar-Glass/',
-      img: 'assets/img/taskbarglass-dock.png',
+      img: 'assets/img/logo-taskbar-glass.png',
       tags: ['Dock', 'Rust', 'Windows']
     },
     {

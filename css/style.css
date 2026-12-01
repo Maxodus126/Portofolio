@@ -251,7 +251,7 @@ ul { list-style: none; }
 .card-lang { margin-left: auto; font-family: var(--mono); font-size: .66rem; color: var(--faint); white-space: nowrap; }
 .card-shot {
   display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 16 / 8; padding: 22px;
+  aspect-ratio: 16 / 8; padding: 24px;
   background: var(--bg-soft);
   border-bottom: 1px solid var(--line);
   position: relative;
@@ -270,7 +270,8 @@ ul { list-style: none; }
 }
 .card-shot img {
   position: relative;
-  max-height: 100%; width: auto; max-width: 62%;
+  max-height: 70%; width: auto; max-width: 88%;
+  object-fit: contain;
   transition: transform .35s var(--ease-out);
 }
 .project-card:hover .card-shot img { transform: scale(1.04); }
