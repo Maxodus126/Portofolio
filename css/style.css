@@ -193,6 +193,7 @@ html.scrolled #world { opacity: .24; }
   background: #3a2a18; border: 3px solid #2a1e10;
   box-shadow: 3px 3px 0 rgba(0,0,0,.5);
 }
+.work-logo img { width: 34px; height: 34px; object-fit: contain; image-rendering: auto; }
 .work-logo .mono-glyph { font-family: var(--pixel); font-size: 18px; color: var(--c, var(--amber)); }
 .work-meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .work-meta strong {
@@ -270,6 +271,7 @@ html.scrolled #world { opacity: .24; }
   background: #1a1f33; border: 3px solid #2b3147;
   box-shadow: 4px 4px 0 #000;
 }
+.story-hero img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
 .story-hero .mono-glyph { font-size: 34px; }
 .story-desc { color: var(--muted); line-height: 1.75; font-size: .95rem; }
 .story-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -294,6 +296,7 @@ html.scrolled #world { opacity: .24; }
 .fallback-grid { display: grid; gap: 16px; max-width: 920px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .fallback-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #131627; border: 3px solid #2b3147; box-shadow: 5px 5px 0 #000; }
 .fallback-logo { width: 54px; height: 54px; display: grid; place-items: center; background: #1a1f33; border: 3px solid #2b3147; }
+.fallback-logo img { width: 30px; height: 30px; object-fit: contain; }
 .fallback-card strong { font-family: var(--pixel); font-size: 11px; }
 .fallback-card p { color: var(--muted); font-size: .85rem; line-height: 1.6; }
 .fallback-card a { font-family: var(--pixel); font-size: 8px; color: var(--amber); }
