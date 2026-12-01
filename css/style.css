@@ -3,18 +3,20 @@
    ============================================================ */
 :root {
   --bg: #050508;
-  --surface: rgba(14, 16, 22, .85);
-  --line: rgba(255, 255, 255, .1);
+  --surface: rgba(10, 12, 18, .88);
+  --line: rgba(255, 255, 255, .08);
   --text: #eef1f8;
   --muted: #9aa3b8;
   --accent: #ffb02e;
   --green: #4ae0a0;
   --cyan: #4ad9e0;
+  --purple: #bc83f6;
   --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono', monospace;
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   font-family: var(--font);
   background: var(--bg);
@@ -37,14 +39,16 @@ button { font-family: inherit; cursor: pointer; }
 }
 #ui > * { pointer-events: auto; }
 
+/* Header */
 #header {
   position: absolute; top: 0; left: 0; right: 0;
   display: flex; align-items: center; gap: 12px;
   padding: 22px 28px;
 }
 .logo {
-  font-weight: 800; letter-spacing: .18em; font-size: .92rem;
+  font-weight: 800; letter-spacing: .18em; font-size: .95rem;
   text-shadow: 0 0 22px rgba(255, 176, 46, .5);
+  animation: logo-glow 3s ease-in-out infinite alternate;
 }
 .logo::after {
   content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 10px;
@@ -54,7 +58,12 @@ button { font-family: inherit; cursor: pointer; }
 #header .btn.outline { margin-left: 0; }
 
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes logo-glow {
+  0% { text-shadow: 0 0 22px rgba(255, 176, 46, .5); }
+  100% { text-shadow: 0 0 45px rgba(255, 176, 46, .9); }
+}
 
+/* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 10px 18px; border-radius: 10px;
@@ -72,7 +81,12 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--accent); color: #15130c; border-color: transparent;
 }
 .btn.primary:hover { box-shadow: 0 10px 34px rgba(255, 176, 46, .4); }
+.btn.ghost {
+  color: var(--muted); background: rgba(255,255,255,.06);
+}
+.btn.ghost:hover { color: var(--text); border-color: var(--accent); }
 
+/* Hero */
 #hero {
   position: absolute; left: 0; right: 0; bottom: clamp(60px, 13vh, 150px);
   padding: 0 28px; text-align: center;
@@ -80,7 +94,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 #hero.hidden { opacity: 0; transform: translateY(24px); }
 #title {
-  font-size: clamp(2rem, 7vw, 5rem); font-weight: 800;
+  font-size: clamp(2rem, 8vw, 6rem); font-weight: 800;
   letter-spacing: -.04em; line-height: .98;
   text-shadow: 0 0 42px rgba(255, 255, 255, .18);
 }
@@ -90,7 +104,7 @@ button { font-family: inherit; cursor: pointer; }
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 #hero .sub {
-  margin-top: 14px; color: var(--muted); font-size: clamp(.9rem, 1.7vw, 1.06rem);
+  margin-top: 14px; color: var(--muted); font-size: clamp(.9rem, 1.8vw, 1.1rem);
 }
 #hero .hint {
   margin-top: 22px; font-family: var(--mono); font-size: .68rem;
@@ -99,6 +113,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 @keyframes hint-blink { 0%,100% { opacity: .45; } 50% { opacity: .95; } }
 
+/* Panel */
 .panel {
   position: absolute; top: 84px; bottom: 28px;
   width: min(400px, 90vw);
@@ -186,6 +201,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .story-shot img { width: 100%; display: block; }
 
+/* 3D Label */
 .label3d {
   position: absolute; top: 0; left: 0; z-index: 5;
   transform: translate(-50%, -50%);
@@ -200,6 +216,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .label3d.show { opacity: 1; }
 
+/* Loader */
 .loader {
   position: fixed; inset: 0; z-index: 50;
   display: flex; align-items: center; justify-content: center;

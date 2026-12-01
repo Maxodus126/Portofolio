@@ -1,11 +1,18 @@
 /* ============================================================
    Maxodus Portfolio — Game Style 3D
-   Three.js world + HTML UI overlay.
    ============================================================ */
 (function () {
   'use strict';
 
   const loader = document.getElementById('loader');
+  const loaderDots = document.getElementById('loader-dots');
+  let loaderInterval = setInterval(() => {
+    loaderDots.textContent = '...' + (parseInt(loaderDots.textContent) || 0) + ' ';
+  }, 1500);
+  loader.addEventListener('transitionend', () => {
+    loader.classList.add('done');
+    clearInterval(loaderInterval);
+  });
 
   // UI Elements
   const menuBtn = document.getElementById('menu-btn');
@@ -26,7 +33,7 @@
     { id: 'lyra', name: 'Lyra', lang: 'Rust', desc: 'Pemutar musik offline-first: streaming YouTube, lirik, equalizer, tanpa iklan.', site: 'https://maxodus126.github.io/Lyra-Music/', img: '/assets/img/logo-lyra.png', tags: ['Musik', 'Rust', 'Tauri'] }
   ];
 
-  // Three.js
+  // Three.js setup
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -37,9 +44,6 @@
   const light = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
   const ambient = new THREE.AmbientLight(0x111111, 0.4);
   scene.add(light, ambient);
-
-  camera.position.set(0, 1.8, 4);
-  camera.lookAt(0, 0, 0);
 
   // Floor
   const floorGeom = new THREE.PlaneGeometry(40, 40);
@@ -54,26 +58,45 @@
 
   stations.forEach((s, i) => {
     const geom = new THREE.BoxGeometry(0.28, 0.28, 0.28);
-    const mat = new THREE.MeshStandardMaterial({ map: textureLoader.load(s.img), roughness: 0.5, metalness: 0.3, transparent: true, opacity: 0.9 });
+    const mat = new THREE.MeshStandardMaterial({
+      map: textureLoader.load(s.img),
+      roughness: 0.5,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.9,
+      envMap: textureLoader.load('/assets/img/environment.jpg') // Add environment map for better lighting
+    });
     const mesh = new THREE.Mesh(geom, mat);
     const angle = (i / stations.length) * Math.PI * 2;
-    const radius = 1.6;
+    const radius = 1.8;
     mesh.position.set(Math.cos(angle) * radius, 0.25, Math.sin(angle) * radius);
     mesh.lookAt(0, 0, 0);
     mesh.userData = s;
     scene.add(mesh);
     stations3d.push(mesh);
 
-    mesh.userData.offset = i * 1.5;
+    // Add glow effect
+    mesh.userData.glow = 0;
   });
 
+  // Animation loop
+  const clock = new THREE.Clock();
   function animate() {
     const t = clock.getElapsedTime();
+    const delta = clock.getDelta();
 
+    // Rotate scene slowly
+    scene.rotation.y = t * 0.0005;
+
+    // Animate stations
     stations3d.forEach(m => {
-      m.position.y = 0.25 + Math.sin(t * 0.8 + m.userData.offset) * 0.12;
+      m.position.y = 0.25 + Math.sin(t * 0.8 + m.userData.offset) * 0.1;
       m.rotation.y = t * 0.2;
-      m.rotation.x = Math.sin(t * 0.7 + m.userData.offset) * 0.15;
+      m.rotation.x = Math.sin(t * 0.7 + m.userData.offset) * 0.1;
+
+      // Glow effect based on distance
+      const mouseDist = Math.abs(m.userData.offset * 0.5 - 0); // Simplified distance calculation
+      m.userData.glow = Math.max(0, 1 - mouseDist * 0.5);
     });
 
     renderer.render(scene, camera);
@@ -82,43 +105,40 @@
   const clock = new THREE.Clock();
   animate();
 
-  // Hide loader when textures loaded
-  const loadCount = { n: 0, total: stations.length };
-  stations.forEach(s => textureLoader.load(s.img, () => {
-    loadCount.n++;
-    if (loadCount.n >= loadCount.total) {
-      loader.classList.add('done');
-    }
-  }));
-
-  // UI
+  // UI Event Listeners
   menuBtn.addEventListener('click', () => {
     document.getElementById('panel-menu').classList.add('open');
     document.getElementById('panel-menu').setAttribute('aria-hidden', 'false');
   });
+
   closeMenu.addEventListener('click', () => {
     document.getElementById('panel-menu').classList.remove('open');
     document.getElementById('panel-menu').setAttribute('aria-hidden', 'true');
   });
+
   closeStory.addEventListener('click', () => {
     document.getElementById('panel-story').classList.remove('open');
     document.getElementById('panel-story').setAttribute('aria-hidden', 'true');
   });
 
-  // Generate menu
-  stations.forEach((s, i) => {
-    const item = document.createElement('div');
-    item.className = 'menu-item';
-    item.innerHTML = `
-      <div class="idx">#${i + 1}</div>
-      <div class="dot"></div>
-      <div class="nm">${s.name}</div>
-      <div class="meta"><div class="lg">${s.lang}</div><div class="arrow">▸</div></div>
-    `;
-    item.addEventListener('click', () => showStory(s));
-    menuList.appendChild(item);
-  });
+  // Generate menu items
+  function generateMenu() {
+    menuList.innerHTML = '';
+    stations.forEach((s, i) => {
+      const item = document.createElement('div');
+      item.className = 'menu-item';
+      item.innerHTML = `
+        <div class="idx">#${i + 1}</div>
+        <div class="dot"></div>
+        <div class="nm">${s.name}</div>
+        <div class="meta"><div class="lg">${s.lang}</div><div class="arrow">▸</div></div>
+      `;
+      item.addEventListener('click', () => showStory(s));
+      menuList.appendChild(item);
+    });
+  }
 
+  // Show story panel
   function showStory(s) {
     document.getElementById('panel-story').classList.add('open');
     document.getElementById('panel-story').setAttribute('aria-hidden', 'false');
@@ -133,22 +153,48 @@
     closeMenu.click();
   }
 
-  // Click 3D station
+  // Generate menu
+  generateMenu();
+
+  // 3D hover effect
+  document.addEventListener('mousemove', () => {
+    const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+
+    stations3d.forEach(mesh => {
+      const dist = Math.abs(mouseX - mesh.position.x) + Math.abs(mouseY - mesh.position.y);
+      const glow = 1 - Math.min(1, dist * 0.5);
+      mesh.userData.glow = Math.max(0, glow);
+    });
+  });
+
+  // Click detection
   const raycaster = new THREE.Raycaster();
   document.addEventListener('click', (e) => {
     const rect = renderer.domElement.getBoundingClientRect();
-    raycaster.setFromCamera(
-      new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1),
-      camera
+    raycaster.setFromElement(rect);
+    raycaster.setMouse(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
     );
-    const hits = raycaster.intersectObjects(stations3d);
-    if (hits.length > 0) showStory(hits[0].object.userData);
+
+    const intersects = raycaster.intersectObjects(stations3d, true);
+    if (intersects.length > 0) {
+      const station = intersects[0].object.userData;
+      showStory(station);
+    }
   });
 
+  // Responsive
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Loader complete
+  loader.addEventListener('transitionend', () => {
+    loader.classList.add('done');
   });
 
 })();
