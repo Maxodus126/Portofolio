@@ -14,10 +14,9 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Anime world -->
+  <!-- 3D world -->
   <div id="world" aria-hidden="true">
-    <canvas id="rpg" width="520" height="270"></canvas>
-    <div id="rpg-scan" aria-hidden="true"></div>
+    <div id="stage"></div>
   </div>
 
   <div id="loader" class="loader">
@@ -64,6 +63,11 @@
     <button data-k="s" type="button" aria-label="Bawah">▼</button>
   </div>
 
+  <!-- Prompt interaksi -->
+  <div id="prompt" class="prompt" aria-hidden="true" hidden>
+    <span id="prompt-text">Tekan E</span>
+  </div>
+
   <!-- Dialog -->
   <div id="dlg" class="dlg" aria-hidden="true">
     <div class="dlg-box">
@@ -86,6 +90,7 @@
     <div class="fallback-grid" id="fallback-grid"></div>
   </section>
 
-  <script src="js/main.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

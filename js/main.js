@@ -1,43 +1,43 @@
 /* ============================================================
-   Maxodus — RPG Quest Anime (v10) — Rika, the Tech Gremlin
-   Protagonis wanita bergaya anime (mata besar, poni berlapis,
-   side-lock, skirt, rambut & rok berayun). Alur quest tetap.
+   Maxodus — 3D Quest (v11) — Three.js, cel-shaded anime look
+   Dunia 3D walkable + Rika (anime girl low-poly) + 6 relic.
+   UI / quest / dialog / audio di-reuse dari versi sebelumnya.
    ============================================================ */
 (function () {
   'use strict';
 
   var projects = [
-    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', color: '#9bb4ff',
+    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', color: 0x9bb4ff,
       site: 'https://maxodus126.github.io/WinMac/',
       desc: 'Dock ala macOS dan menu bar untuk Windows 11. Ditulis dari nol dengan Rust di atas Win32, tanpa Windhawk dan tanpa patch Explorer.',
       tags: ['Desktop', 'Rust', 'Windows'],
       facts: ['Dock macOS asli di Windows 11', 'Tanpa patch Explorer', 'Dibangun di atas Win32'],
       scene: 'Sebuah dock elegan menunggu di panggung Windows 11.\nSemua dimulai dari sini.' },
-    { id: 'allsense', name: 'AllSense Control', lang: 'C#', color: '#ffd26a',
+    { id: 'allsense', name: 'AllSense Control', lang: 'C#', color: 0xffd26a,
       site: 'https://maxodus126.github.io/AllSense-Control/',
       desc: 'Panel kendali daya laptop Windows: kecerahan, volume, power mode, dan hotkey global. Tanpa admin dan tanpa driver vendor.',
       tags: ['Utilitas', '.NET', 'Windows'],
       facts: ['Kecerahan & volume satu panel', 'Hotkey global', 'Tanpa admin, tanpa driver vendor'],
       scene: 'Panel kendali daya — kecerahan, volume, mode.\nTanpa admin, tanpa driver vendor.' },
-    { id: '9router', name: '9Router Controller Pro', lang: 'Python', color: '#7ee06d',
+    { id: '9router', name: '9Router Controller Pro', lang: 'Python', color: 0x7ee06d,
       site: 'https://maxodus126.github.io/9router-controller/',
       desc: 'GUI manager untuk 9router. Start dan stop sekali klik, status real-time, monitoring RAM, dan console langsung di jendela aplikasi.',
       tags: ['GUI', 'Python', 'Windows'],
       facts: ['Start/stop sekali klik', 'Monitoring RAM real-time', 'Console terintegrasi'],
       scene: 'Sebuah konsol raksasa menggerakkan 9router.\nStart, stop, monitoring — semua sekali klik.' },
-    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', color: '#b6f27a',
+    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', color: 0xb6f27a,
       site: 'https://maxodus126.github.io/Spotifast/',
       desc: 'Marketplace Spotify untuk memasang theme, extension, dan snippet langsung dari dalam aplikasi Spotify.',
       tags: ['Spotify', 'Tool', 'Plugin'],
       facts: ['Pasang tema dari dalam Spotify', 'Extension & snippet', 'Tanpa keluar aplikasi'],
       scene: 'Marketplace kecil untuk mempercantik Spotify.\nTema, extension, dan snippet langsung dari aplikasi.' },
-    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', color: '#6fd8e8',
+    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', color: 0x6fd8e8,
       site: 'https://maxodus126.github.io/Taskbar-Glass/',
       desc: 'Dock liquid-glass untuk Windows 10/11 dengan refraksi wallpaper live, bukan sekadar blur. Dilengkapi widget AI, musik, kalender, dan sistem.',
       tags: ['Dock', 'Rust', 'Windows'],
       facts: ['Refraksi wallpaper live', 'Widget AI, musik, kalender', 'Liquid glass asli'],
       scene: 'Kaca cair dengan refraksi wallpaper live.\nDock masa depan untuk Windows.' },
-    { id: 'lyra', name: 'Lyra', lang: 'Rust', color: '#c9a2ff',
+    { id: 'lyra', name: 'Lyra', lang: 'Rust', color: 0xc9a2ff,
       site: 'https://maxodus126.github.io/Lyra-Music/',
       desc: 'Pemutar musik offline-first untuk desktop Windows dan Android. Streaming YouTube, impor playlist, lirik, equalizer — tanpa iklan dan tanpa akun.',
       tags: ['Musik', 'Rust', 'Tauri'],
@@ -50,23 +50,22 @@
   // ---- DOM ----
   function $(id) { return document.getElementById(id); }
   var loader = $('loader'), loaderPct = $('loader-pct');
-  var canvas = $('rpg'), fallback = $('fallback');
+  var stage = $('stage'), fallback = $('fallback');
   var questCount = $('quest-count'), btnQuest = $('btn-quest'), questList = $('quest-list'), questHint = $('quest-hint');
   var dlg = $('dlg'), dlgName = $('dlg-name'), dlgText = $('dlg-text'), dlgActions = $('dlg-actions');
   var finaleEl = $('finale'), finaleText = $('finale-text'), finaleActions = $('finale-actions');
   var storyPanel = $('panel-story'), storyTitle = $('story-title'), storyBody = $('story-body');
+  var promptEl = $('prompt'), promptText = $('prompt-text');
 
   // ---- State ----
   var STORAGE_KEY = 'maxodus-quest-v1';
   var done = {};
   try { done = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { done = {}; }
-
   var state = 'boot';
   var completed = 0;
 
   // ---- UI ----
   function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch (e) {} }
-
   function updateQuestUI() {
     completed = projects.filter(function (p) { return done[p.id]; }).length;
     questCount.textContent = completed + '/6';
@@ -87,7 +86,6 @@
       questList.appendChild(el);
     });
   }
-
   function openPanel(el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
   function closePanel(el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
 
@@ -109,7 +107,6 @@
 
   // ---- Dialog / typewriter ----
   var dlgQueue = [], dlgBusy = false, typeTimer = null, typeFull = '', typeI = 0;
-
   function typeTick() {
     typeI = Math.min(typeFull.length, typeI + 2);
     dlgText.textContent = typeFull.slice(0, typeI);
@@ -165,7 +162,6 @@
     [98.00, 196.00, 246.94, 293.66]
   ];
   var CHORD_DUR = 9, VOICE = 0.045;
-
   function ensureAudio() {
     if (audio.ctx) return true;
     if (!initAudio()) return false;
@@ -270,7 +266,6 @@
   var keys = {};
   window.addEventListener('keydown', function (e) {
     ensureAudio();
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1) e.preventDefault();
     var simple = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key];
     if (simple || /^[wasd]$/.test(e.key)) keys[simple || e.key] = true;
     var k = e.key.toLowerCase();
@@ -301,22 +296,6 @@
     });
   }
 
-  var walkTarget = null;
-  canvas.addEventListener('pointerdown', function (e) {
-    if (state !== 'play') return;
-    var r = canvas.getBoundingClientRect();
-    var sx = (e.clientX - r.left) / r.width * canvas.width;
-    var sy = (e.clientY - r.top) / r.height * canvas.height;
-    var wx = sx + camX, wy = sy + camY;
-    if (nearPrompt(guide.x, guide.y)) { tryInteract(); return; }
-    for (var i = 0; i < questStones.length; i++) {
-      var s = questStones[i];
-      if (Math.abs(wx - s.x) < 26 && Math.abs(wy - s.y) < 26) { tryInteract(); return; }
-    }
-    walkTarget = { x: wx, y: wy };
-  });
-
-  // ---- Quest toggle ----
   btnQuest.addEventListener('click', function () {
     var open = $('panel-quest').classList.contains('open');
     if (open) closePanel($('panel-quest'));
@@ -327,589 +306,310 @@
     b.addEventListener('click', function () { closePanel($(b.dataset.close)); });
   });
 
-  // ---- World (collision grid) ----
-  var TS = 16, VW = 520, VH = 270;
-  var ROWS = 20, COLS = 40;
-  var SPAWN = { x: 48, y: 196 };
-  var HEROW = 12, HEROH = 14;
-
-  var map = [];
-  (function () {
-    for (var y = 0; y < ROWS; y++) {
-      var row = [];
-      for (var x = 0; x < COLS; x++) {
-        var t = 0;
-        if (y === 0 || y === ROWS - 1 || x === 0 || x === COLS - 1) t = 4;
-        else if (y === 12 || y === 13) t = 1;
-        else if (y > 13) t = 3;
-        row.push(t);
-      }
-      map.push(row);
-    }
-    var trees = [[3,5],[7,9],[11,4],[14,10],[18,6],[22,11],[26,5],[30,9],[34,4],[37,10]];
-    trees.forEach(function (tr) { map[tr[1]][tr[0]] = 5; });
-  })();
-
-  function solid(tx, ty) {
-    if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return true;
-    var t = map[ty][tx];
-    return t === 4 || t === 5;
+  // ---- 3D scene ----
+  var W = 40; // radius dunia
+  if (!stage || !window.THREE) {
+    fallback.hidden = false;
+    loader.classList.add('done');
+    return;
   }
-  function tileAt(tx, ty) { return (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) ? 4 : map[ty][tx]; }
 
-  var treeList = [];
-  (function () {
-    for (var y = 0; y < ROWS; y++)
-      for (var x = 0; x < COLS; x++)
-        if (map[y][x] === 5) treeList.push({ x: x * TS + 8, y: y * TS });
-  })();
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  stage.appendChild(renderer.domElement);
 
-  var questStones = [
-    { id: 'winmac', x: 64, y: 186 },
-    { id: 'allsense', x: 150, y: 186 },
-    { id: '9router', x: 236, y: 186 },
-    { id: 'spotifast', x: 322, y: 186 },
-    { id: 'taskbar', x: 408, y: 186 },
-    { id: 'lyra', x: 494, y: 186 }
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a1f42);
+  scene.fog = new THREE.Fog(0x1a1f42, 28, 70);
+
+  var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 8, 12);
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // lights
+  scene.add(new THREE.AmbientLight(0x8a7fb0, 0.9));
+  var moon = new THREE.DirectionalLight(0xc6c9ff, 1.0);
+  moon.position.set(8, 18, 6);
+  scene.add(moon);
+  var fill = new THREE.DirectionalLight(0xffa2c0, 0.35);
+  fill.position.set(-8, 6, -8);
+  scene.add(fill);
+
+  // ground
+  var groundMat = new THREE.MeshToonMaterial({ color: 0x3a6f46 });
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(W, 48), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  var ground2 = new THREE.Mesh(new THREE.RingGeometry(W - 0.1, W + 4, 48), new THREE.MeshToonMaterial({ color: 0x2a5538 }));
+  ground2.rotation.x = -Math.PI / 2;
+  scene.add(ground2);
+
+  // path ribbon
+  var pathPoints = [
+    new THREE.Vector3(0, 0.06, 0),
+    new THREE.Vector3(4, 0.06, -2),
+    new THREE.Vector3(8, 0.06, -1),
+    new THREE.Vector3(12, 0.06, 1),
+    new THREE.Vector3(16, 0.06, 2),
+    new THREE.Vector3(-4, 0.06, -3),
+    new THREE.Vector3(-8, 0.06, -4),
+    new THREE.Vector3(-12, 0.06, -3),
+    new THREE.Vector3(-16, 0.06, -2)
   ];
-  var guide = { x: 24, y: 190 };
-  var hero = { x: SPAWN.x, y: SPAWN.y, dir: 1, phase: 0, blink: 0 };
-  var lastStep = -1;
+  var curve = new THREE.CatmullRomCurve3(pathPoints);
+  var tubeGeo = new THREE.TubeGeometry(curve, 200, 0.9, 6, false);
+  var pathMat = new THREE.MeshToonMaterial({ color: 0xd9b378 });
+  var pathMesh = new THREE.Mesh(tubeGeo, pathMat);
+  pathMesh.scale.y = 0.08;
+  pathMesh.position.y = -0.05;
+  scene.add(pathMesh);
 
+  // trees
+  var treeGeoTrunk = new THREE.CylinderGeometry(0.12, 0.2, 1.2, 6);
+  var treeGeoCanopy = new THREE.ConeGeometry(0.9, 1.8, 7);
+  var treeTrunkMat = new THREE.MeshToonMaterial({ color: 0x6d4a33 });
+  var treeCanopyMats = [new THREE.MeshToonMaterial({ color: 0x2f6b46 }), new THREE.MeshToonMaterial({ color: 0x275a4a }), new THREE.MeshToonMaterial({ color: 0x34806a })];
   var seed = 20261201;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  function hash2(a, b) {
-    var h = (a * 374761393 + b * 668265263) | 0;
-    h = (h ^ (h >> 13)) * 1274126177 | 0;
-    return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+  var treeObstacles = [];
+  for (var i = 0; i < 42; i++) {
+    var a = rnd() * Math.PI * 2;
+    var r = 9 + rnd() * (W - 10);
+    var x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.abs(x) < 4 && Math.abs(z) < 3) continue;
+    treeObstacles.push({ x: x, z: z, r: 1.1 + rnd() * 0.5 });
+    var tree = new THREE.Group();
+    var trunk = new THREE.Mesh(treeGeoTrunk, treeTrunkMat);
+    trunk.position.y = 0.6;
+    tree.add(trunk);
+    var canopy = new THREE.Mesh(treeGeoCanopy, treeCanopyMats[(rnd() * 3) | 0]);
+    canopy.position.y = 1.9 + rnd() * 0.6;
+    var s = 0.8 + rnd() * 0.9;
+    canopy.scale.set(s, s + 0.3, s);
+    tree.add(canopy);
+    tree.position.set(x, 0, z);
+    scene.add(tree);
   }
 
-  var imgs = {};
-  function imgFor(p) {
-    if (!imgs[p.id]) {
-      imgs[p.id] = new Image();
-      imgs[p.id].src = logoUrl(p);
-    }
-    return imgs[p.id];
+  // stars
+  var starPos = [];
+  for (var s0 = 0; s0 < 400; s0++) {
+    var sa = rnd() * Math.PI * 2, sr = 60 + rnd() * 60, sy = 10 + rnd() * 40;
+    starPos.push(Math.cos(sa) * sr, sy, Math.sin(sa) * sr);
   }
+  var starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+  var starMat = new THREE.PointsMaterial({ color: 0xfff0dc, size: 0.35, transparent: true, opacity: 0.8 });
+  scene.add(new THREE.Points(starGeo, starMat));
 
-  // ---- Canvas helpers ----
-  var g = canvas.getContext('2d');
-  var camX = 0, camY = 0, tNow = 0, dtNow = 0, last = 0;
+  // moon
+  var moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffe0b0 }));
+  moonMesh.position.set(26, 20, -30);
+  scene.add(moonMesh);
 
-  function roundedRect(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.arcTo(x + w, y, x + w, y + h, r);
-    g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r);
-    g.arcTo(x, y, x + w, y, r);
-    g.closePath();
-  }
-  function egg(x, y, rx, ry, fill) {
-    g.fillStyle = fill;
-    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill();
-  }
+  // ---- Relics ----
+  var relicMeshes = [];
+  var relicPositions = [];
+  var relicLights = [];
+  var relicDefs = [
+    { p: projects[0], x: 5, z: -2.4 },
+    { p: projects[1], x: 9, z: -1.4 },
+    { p: projects[2], x: 13, z: 0.4 },
+    { p: projects[3], x: -5, z: -3.6 },
+    { p: projects[4], x: -9, z: -4.6 },
+    { p: projects[5], x: -13, z: -3.6 }
+  ];
+  relicDefs.forEach(function (d) {
+    var group = new THREE.Group();
+    var beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 1.3, 6, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: d.p.color, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beam.position.y = 3;
+    group.add(beam);
+    var crystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.75),
+      new THREE.MeshToonMaterial({ color: d.p.color, emissive: d.p.color, emissiveIntensity: 0.35 })
+    );
+    crystal.position.y = 1.6;
+    group.add(crystal);
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.1, 0.05, 8, 28),
+      new THREE.MeshBasicMaterial({ color: d.p.color, transparent: true, opacity: 0.6 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.9;
+    group.add(ring);
+    var base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 1.1, 0.25, 16),
+      new THREE.MeshToonMaterial({ color: 0x3e4a78 })
+    );
+    base.position.y = 0.12;
+    group.add(base);
+    group.position.set(d.x, 0, d.z);
+    scene.add(group);
+    relicMeshes.push({ group: group, crystal: crystal, ring: ring, def: d });
+    relicPositions.push({ x: d.x, z: d.z });
+    var pl = new THREE.PointLight(d.p.color, 1.2, 10);
+    pl.position.set(d.x, 2.2, d.z);
+    scene.add(pl);
+    relicLights.push(pl);
+  });
 
-  // ---- Dekorasi ----
-  var stars = [];
-  (function () { for (var i = 0; i < 60; i++) stars.push([rnd() * VW, rnd() * 90, rnd() < 0.2 ? 1.8 : 1, rnd() * 6.28]); })();
-  var clouds = [];
-  (function () {
-    for (var i = 0; i < 5; i++) clouds.push({ x: rnd() * VW, y: 18 + rnd() * 60, s: 0.7 + rnd() * 0.9, sp: 2 + rnd() * 3 });
-  })();
-  var fireflies = [];
-  (function () {
-    for (var i = 0; i < 18; i++) fireflies.push({ x: rnd() * VW, y: 160 + rnd() * 80, a: rnd() * 6.28, r: 10 + rnd() * 18, sp: 0.5 + rnd() * 1.2, ph: rnd() * 6.28 });
-  })();
-  var flowers = [];
-  (function () {
-    for (var i = 0; i < 60; i++) flowers.push({ x: rnd() * VW, y: 190 + rnd() * 60, c: ['#ff9db0', '#ffd26a', '#c9a2ff', '#fff'][(rnd() * 4) | 0], s: rnd() < 0.3 ? 3 : 2 });
-  })();
-  var sparkles = [];
-  (function () { for (var i = 0; i < 8; i++) sparkles.push({ a: rnd() * 6.28, r: 10 + rnd() * 14, sp: 0.6 + rnd() * 1.2, ph: rnd() * 6.28 }); })();
+  // guide orb
+  var guideOrb = new THREE.Group();
+  var orb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), new THREE.MeshToonMaterial({ color: 0xffcf9a, emissive: 0xffb84d, emissiveIntensity: 0.6 }));
+  guideOrb.add(orb);
+  var orbGlow = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.18 }));
+  guideOrb.add(orbGlow);
+  guideOrb.position.set(0, 1.2, -0.5);
+  scene.add(guideOrb);
 
-  // ---- Draw ----
-  function drawSky(t) {
-    var gr = g.createLinearGradient(0, 0, 0, 150);
-    gr.addColorStop(0, '#1a1f42');
-    gr.addColorStop(0.45, '#4a2f5e');
-    gr.addColorStop(0.75, '#a14a6e');
-    gr.addColorStop(1, '#e37a7a');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, VW, 150);
+  // ---- Rika (anime girl low-poly) ----
+  function buildRika() {
+    var g = new THREE.Group();
+    var skin = new THREE.MeshToonMaterial({ color: 0xffe0c5 });
+    var hairMat = new THREE.MeshToonMaterial({ color: 0x7e4a36 });
+    var hairLight = new THREE.MeshToonMaterial({ color: 0xa5674a });
+    var blouse = new THREE.MeshToonMaterial({ color: 0xf2f5fb });
+    var skirtMat = new THREE.MeshToonMaterial({ color: 0xe0558f });
+    var shoes = new THREE.MeshToonMaterial({ color: 0x4a3a66 });
+    var eye = new THREE.MeshToonMaterial({ color: 0x2a3550 });
 
-    for (var i = 0; i < stars.length; i++) {
-      var st = stars[i];
-      var tw = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 1.4 + st[3]));
-      g.fillStyle = 'rgba(255,240,220,' + tw + ')';
-      g.beginPath(); g.arc((st[0] - camX * 0.1) % VW, st[1], st[2], 0, 6.283); g.fill();
-    }
-    var sunX = 420 - camX * 0.06;
-    var sun = g.createRadialGradient(sunX, 108, 4, sunX, 108, 46);
-    sun.addColorStop(0, 'rgba(255,240,200,0.95)');
-    sun.addColorStop(0.5, 'rgba(255,190,140,0.55)');
-    sun.addColorStop(1, 'rgba(255,170,130,0)');
-    g.fillStyle = sun;
-    g.fillRect(sunX - 50, 58, 100, 100);
-    egg(sunX, 110, 22, 14, '#ffe0b0');
+    // kaki
+    var legGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.7, 8);
+    var leftLeg = new THREE.Mesh(legGeo, skin);
+    leftLeg.position.set(-0.22, 0.35, 0);
+    leftLeg.name = 'leftLeg';
+    g.add(leftLeg);
+    var rightLeg = new THREE.Mesh(legGeo, skin);
+    rightLeg.position.set(0.22, 0.35, 0);
+    rightLeg.name = 'rightLeg';
+    g.add(rightLeg);
+    var shoeGeo = new THREE.SphereGeometry(0.17, 10, 8);
+    var leftShoe = new THREE.Mesh(shoeGeo, shoes); leftShoe.position.set(-0.22, 0.04, 0.06); leftShoe.scale.set(1, 0.7, 1.4);
+    var rightShoe = new THREE.Mesh(shoeGeo, shoes); rightShoe.position.set(0.22, 0.04, 0.06); rightShoe.scale.set(1, 0.7, 1.4);
+    g.add(leftShoe); g.add(rightShoe);
 
-    g.fillStyle = 'rgba(255,200,190,0.18)';
-    clouds.forEach(function (c) {
-      c.x += c.sp * dtNow;
-      if (c.x > VW + 60) c.x = -60;
-      var x = c.x - camX * 0.12;
-      var y = c.y;
-      egg(x, y, 22 * c.s, 8 * c.s, 'rgba(255,210,200,0.30)');
-      egg(x - 14 * c.s, y + 4 * c.s, 12 * c.s, 6 * c.s, 'rgba(255,210,200,0.25)');
-      egg(x + 15 * c.s, y + 3 * c.s, 13 * c.s, 6 * c.s, 'rgba(255,210,200,0.25)');
-    });
-
-    drawMountains(0.25, 120, '#3c2c52', 40);
-    drawMountains(0.45, 140, '#4a3560', 34);
-  }
-
-  function drawMountains(par, base, color, amp) {
-    g.fillStyle = color;
-    g.beginPath();
-    g.moveTo(0, 150);
-    for (var x = 0; x <= VW; x += 8) {
-      var wx = x + camX * par;
-      var y = base + Math.abs(Math.sin(wx * 0.012)) * amp + Math.sin(wx * 0.03) * amp * 0.4;
-      g.lineTo(x, y);
-    }
-    g.lineTo(VW, 150);
-    g.closePath();
-    g.fill();
-    g.fillStyle = 'rgba(160,120,170,0.10)';
-    g.fillRect(0, 130, VW, 30);
-  }
-
-  function drawMeadow() {
-    var gr = g.createLinearGradient(0, 160, 0, VH);
-    gr.addColorStop(0, '#4d8a58');
-    gr.addColorStop(0.55, '#3a6f46');
-    gr.addColorStop(1, '#2a5538');
-    g.fillStyle = gr;
-    g.beginPath();
-    g.moveTo(0, 150);
-    for (var x = 0; x <= VW; x += 8) {
-      var wy = x + camX;
-      var y = 150 + 18 * (0.5 + 0.5 * Math.sin(wy * 0.02)) + 6 * Math.sin(wy * 0.05);
-      g.lineTo(x, y);
-    }
-    g.lineTo(VW, VH);
-    g.lineTo(0, VH);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = 'rgba(160,220,150,0.5)';
-    g.lineWidth = 3;
-    g.beginPath();
-    for (var x2 = 0; x2 <= VW; x2 += 8) {
-      var wy2 = x2 + camX;
-      var y2 = 150 + 18 * (0.5 + 0.5 * Math.sin(wy2 * 0.02)) + 6 * Math.sin(wy2 * 0.05);
-      if (x2 === 0) g.moveTo(x2, y2); else g.lineTo(x2, y2);
-    }
-    g.stroke();
-  }
-
-  function drawPath() {
-    var pts = [[-20, 214], [60, 208], [150, 212], [236, 206], [322, 212], [408, 207], [494, 211], [560, 210]];
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(120,90,50,0.5)';
-    g.lineWidth = 20;
-    g.beginPath();
-    g.moveTo(pts[0][0] - camX, pts[0][1] - camY);
-    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0] - camX, pts[i][1] - camY);
-    g.stroke();
-    var gr = g.createLinearGradient(0, 0, 0, 20);
-    gr.addColorStop(0, '#d9b378');
-    gr.addColorStop(1, '#c1985f');
-    g.strokeStyle = gr;
-    g.lineWidth = 14;
-    g.beginPath();
-    g.moveTo(pts[0][0] - camX, pts[0][1] - camY);
-    for (var j = 1; j < pts.length; j++) g.lineTo(pts[j][0] - camX, pts[j][1] - camY);
-    g.stroke();
-  }
-
-  function drawFlowers() {
-    flowers.forEach(function (f) {
-      var x = (f.x - camX) % VW; if (x < 0) x += VW;
-      var y = f.y - camY;
-      if (y < 150) return;
-      g.fillStyle = f.c;
-      g.beginPath(); g.arc(x, y, f.s, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(255,255,200,0.9)';
-      g.beginPath(); g.arc(x, y, f.s * 0.4, 0, 6.283); g.fill();
-    });
-  }
-
-  function drawTree(tr) {
-    var x = tr.x - camX, y = tr.y - camY;
-    if (x < -80 || x > VW + 80) return;
-    var h = hash2(tr.x | 0, tr.y | 0);
-    egg(x, y + 12, 18, 5, 'rgba(0,0,0,0.22)');
-    g.fillStyle = '#6d4a33';
-    roundedRect(x - 4, y - 14, 8, 18, 3); g.fill();
-    g.fillStyle = '#7d5a40';
-    roundedRect(x - 4, y - 14, 3, 18, 2); g.fill();
-    var canopy = h > 0.5 ? ['#2f6b46', '#3c8357', '#4a9565'] : ['#275a4a', '#34705c', '#44826c'];
-    g.fillStyle = canopy[2];
-    g.beginPath(); g.arc(x, y - 26, 16, 0, 6.283); g.fill();
-    g.fillStyle = canopy[1];
-    g.beginPath(); g.arc(x - 10, y - 18, 11, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(x + 11, y - 20, 11, 0, 6.283); g.fill();
-    g.fillStyle = canopy[0];
-    g.beginPath(); g.arc(x - 2, y - 36, 12, 0, 6.283); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.18)';
-    g.beginPath(); g.arc(x - 4, y - 40, 6, 0, 6.283); g.fill();
-  }
-
-  function drawRelic(s, t) {
-    var x = s.x - camX, y = s.y - camY;
-    if (x < -60 || x > VW + 60) return;
-    var p = projects.filter(function (q) { return q.id === s.id; })[0];
-    var isDone = !!done[s.id];
-    var col = p.color;
-    var floatY = Math.sin(t * 1.6 + s.x) * 3;
-
-    var beam = g.createLinearGradient(0, y - 70, 0, y + 10);
-    beam.addColorStop(0, 'rgba(255,255,255,0)');
-    beam.addColorStop(0.6, 'rgba(255,255,230,' + (isDone ? 0.22 : 0.10) + ')');
-    beam.addColorStop(1, 'rgba(255,255,230,' + (isDone ? 0.4 : 0.18) + ')');
-    g.fillStyle = beam;
-    g.beginPath();
-    g.moveTo(x - 16, y - 70); g.lineTo(x + 16, y - 70);
-    g.lineTo(x + 26, y + 8); g.lineTo(x - 26, y + 8);
-    g.closePath(); g.fill();
-
-    egg(x, y + 8 + floatY * 0.3, 22, 6, 'rgba(20,26,50,0.55)');
-    egg(x, y + 6 + floatY * 0.3, 20, 5, 'rgba(60,70,110,0.9)');
-    egg(x, y + 6 + floatY * 0.3, 20, 3, 'rgba(90,105,150,0.9)');
-
-    var cy = y - 6 + floatY;
-    var glow = g.createRadialGradient(x, cy, 2, x, cy, 30);
-    glow.addColorStop(0, 'rgba(255,255,255,' + (isDone ? 0.55 : 0.3) + ')');
-    glow.addColorStop(0.5, col + '55');
-    glow.addColorStop(1, col + '00');
-    g.fillStyle = glow;
-    g.fillRect(x - 30, cy - 30, 60, 60);
-
-    g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(x, cy - 24);
-    g.lineTo(x + 13, cy - 6);
-    g.lineTo(x, cy + 14);
-    g.lineTo(x - 13, cy - 6);
-    g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.45)';
-    g.beginPath();
-    g.moveTo(x, cy - 24);
-    g.lineTo(x + 13, cy - 6);
-    g.lineTo(x, cy - 6);
-    g.closePath(); g.fill();
-
-    var img = imgFor(p);
-    if (img.complete && img.naturalWidth) {
-      g.save();
-      g.globalAlpha = 0.95;
-      g.drawImage(img, x - 8, cy - 8, 16, 16);
-      g.restore();
-    }
-
-    var labelW = p.name.length * 6.5 + 18;
-    g.fillStyle = 'rgba(16,20,40,0.9)';
-    roundedRect(x - labelW / 2, cy - 46, labelW, 17, 9); g.fill();
-    g.fillStyle = isDone ? '#7ee0a0' : '#ffd9a0';
-    g.font = '700 9px "Nunito", sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(p.name, x, cy - 37);
-
-    if (isDone) {
-      g.fillStyle = '#7ee0a0';
-      g.font = '800 12px "Baloo 2", sans-serif';
-      g.fillText('✓', x + 4, cy - 32);
-      var sp = Math.abs(Math.sin(t * 3 + s.x));
-      egg(x + 14, cy - 18, 3 * sp + 0.5, 3 * sp + 0.5, 'rgba(255,255,255,0.8)');
-    }
-  }
-
-  function drawGuide() {
-    var x = guide.x - camX, y = guide.y - camY;
-    var bob = Math.sin(tNow * 2) * 2;
-    var glow = g.createRadialGradient(x, y + bob, 2, x, y + bob, 26);
-    glow.addColorStop(0, 'rgba(255,220,170,0.5)');
-    glow.addColorStop(1, 'rgba(255,220,170,0)');
-    g.fillStyle = glow;
-    g.fillRect(x - 26, y + bob - 26, 52, 52);
-    egg(x, y + bob, 9, 11, '#ffe3b3');
-    egg(x, y + bob, 7, 9, '#ffcf9a');
-    g.fillStyle = '#3a2a1c';
-    g.beginPath(); g.arc(x - 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(x + 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
-    egg(x - 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
-    egg(x + 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
-    g.strokeStyle = '#6b4a30'; g.lineWidth = 1.2; g.lineCap = 'round';
-    g.beginPath(); g.arc(x, y + bob + 2, 3, 0.3, Math.PI - 0.3); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,0.9)';
-    g.beginPath(); g.arc(x + 10, y + bob - 8, 1.4, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(x - 9, y + bob - 10, 1, 0, 6.283); g.fill();
-  }
-
-  // ---- Rika: protagonis wanita anime ----
-  var RIKA = {
-    hair: '#7e4a36', hairDark: '#63382a', hairLight: '#a5674a',
-    skin: '#ffe2c9', skinShade: '#f0c7a6',
-    eye: '#7fb7d9', pupil: '#2a3550',
-    blush: 'rgba(255,120,120,0.35)',
-    blouse: '#f4f6fb', blouseShade: '#dfe4f0',
-    collar: '#e0558f', skirt: '#e0558f', skirtDark: '#c54877',
-    socks: '#efe9e1', shoes: '#4a3a66'
-  };
-
-  function drawEye(cx, cy) {
-    // bulu mata atas
-    g.fillStyle = '#2e2333';
-    g.beginPath();
-    g.moveTo(cx - 3, cy - 1);
-    g.quadraticCurveTo(cx, cy - 4, cx + 3, cy - 1);
-    g.quadraticCurveTo(cx + 2.6, cy + 2.5, cx, cy + 2.8);
-    g.quadraticCurveTo(cx - 2.6, cy + 2.5, cx - 3, cy - 1);
-    g.closePath(); g.fill();
-    // iris
-    var iris = g.createRadialGradient(cx, cy, 0.2, cx, cy, 2.2);
-    iris.addColorStop(0, '#cfe8ff');
-    iris.addColorStop(0.5, RIKA.eye);
-    iris.addColorStop(1, RIKA.pupil);
-    g.fillStyle = iris;
-    g.beginPath(); g.arc(cx, cy, 1.9, 0, 6.283); g.fill();
-    // pupil
-    g.fillStyle = RIKA.pupil;
-    g.beginPath(); g.ellipse(cx, cy + 0.4, 0.8, 1.1, 0, 0, 6.283); g.fill();
-    // sorot
-    g.fillStyle = '#fff';
-    g.beginPath(); g.arc(cx - 0.7, cy - 0.7, 0.6, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(cx + 1.1, cy + 0.9, 0.35, 0, 6.283); g.fill();
-    // bulu mata bawah tipis
-    g.strokeStyle = 'rgba(46,35,51,0.5)'; g.lineWidth = 0.7;
-    g.beginPath(); g.moveTo(cx - 2.4, cy + 2.4); g.quadraticCurveTo(cx, cy + 3.2, cx + 2.4, cy + 2.4); g.stroke();
-  }
-
-  function drawHero(t) {
-    var hx = hero.x - camX, hy = hero.y - camY;
-    var fx = hx + 6, fy = hy + 12;
-    var moving = keys['w'] || keys['s'] || keys['a'] || keys['d'] || (walkTarget && state === 'play');
-    var ph = moving ? t * 14 : t * 2;
-    var bob = moving ? Math.abs(Math.sin(ph)) * 1.8 : Math.sin(ph) * 0.7;
-    var y = fy - bob;
-    var leg = Math.sin(ph);
-    var arm = moving ? -leg : Math.sin(t * 2) * 0.5;
-    var hairSway = moving ? Math.sin(t * 7) * 1.6 : Math.sin(t * 2) * 0.7;
-
-    // bayangan
-    egg(fx, fy + 1, 11, 3, 'rgba(0,0,0,0.25)');
-
-    // kaki (kaus kaki + sepatu)
-    g.fillStyle = RIKA.socks;
-    roundedRect(fx - 5 + arm * 0.5, y - 6, 3.6, 5, 1.6); g.fill();
-    roundedRect(fx + 1.4 - arm * 0.5, y - 6, 3.6, 5, 1.6); g.fill();
-    g.fillStyle = RIKA.shoes;
-    roundedRect(fx - 5.6 + arm * 0.5, y - 2.2, 4.8, 2.6, 1.4); g.fill();
-    roundedRect(fx + 0.8 - arm * 0.5, y - 2.2, 4.8, 2.6, 1.4); g.fill();
-
-    // rok (A-line) melayang
-    var skirtSway = leg * 1.4;
-    g.fillStyle = RIKA.skirt;
-    g.beginPath();
-    g.moveTo(fx - 6, y - 13.5);
-    g.lineTo(fx - 8.5 + skirtSway * 0.6, y - 5);
-    g.quadraticCurveTo(fx, y - 3.5, fx + 8.5 + skirtSway * 0.6, y - 5);
-    g.lineTo(fx + 6, y - 13.5);
-    g.closePath(); g.fill();
-    // lipatan rok
-    g.strokeStyle = RIKA.skirtDark; g.lineWidth = 0.8;
-    g.beginPath();
-    g.moveTo(fx - 3, y - 13); g.lineTo(fx - 4.5 + skirtSway * 0.6, y - 5.5);
-    g.moveTo(fx + 3, y - 13); g.lineTo(fx + 4.5 + skirtSway * 0.6, y - 5.5);
-    g.stroke();
-
-    // lengan (blus) + tangan
-    g.fillStyle = RIKA.blouse;
-    roundedRect(fx - 8.5, y - 19 + arm * 1.4, 3.6, 8, 1.6); g.fill();
-    roundedRect(fx + 4.9, y - 19 - arm * 1.4, 3.6, 8, 1.6); g.fill();
-    egg(fx - 7, y - 11 + arm * 1.4, 1.9, 2, RIKA.skin);
-    egg(fx + 7, y - 11 - arm * 1.4, 1.9, 2, RIKA.skin);
+    // rok
+    var skirt = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.55, 12), skirtMat);
+    skirt.position.y = 0.82;
+    skirt.name = 'skirt';
+    g.add(skirt);
 
     // badan
-    g.fillStyle = RIKA.blouse;
-    roundedRect(fx - 6.2, y - 21.5, 12.4, 9, 4.6); g.fill();
-    g.fillStyle = RIKA.blouseShade;
-    roundedRect(fx + 1, y - 21.5, 5.2, 9, 4); g.fill();
-    // kerah sailor
-    g.fillStyle = RIKA.collar;
-    g.beginPath();
-    g.moveTo(fx - 4.5, y - 21);
-    g.lineTo(fx - 2, y - 18.5); g.lineTo(fx, y - 20.5);
-    g.lineTo(fx + 2, y - 18.5); g.lineTo(fx + 4.5, y - 21);
-    g.closePath(); g.fill();
-    egg(fx, y - 20.6, 1.8, 1.1, RIKA.collar);
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.7, 12), blouse);
+    body.position.y = 1.15;
+    g.add(body);
+    var collar = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshToonMaterial({ color: 0xe0558f }));
+    collar.position.set(0, 1.36, 0.28);
+    collar.scale.set(1, 0.5, 0.6);
+    g.add(collar);
 
-    // leher
-    g.fillStyle = RIKA.skin;
-    g.fillRect(fx - 1.8, y - 27, 3.6, 6);
+    // lengan
+    var armGeo = new THREE.CylinderGeometry(0.11, 0.12, 0.5, 8);
+    var leftArm = new THREE.Mesh(armGeo, blouse); leftArm.position.set(-0.44, 1.2, 0); leftArm.name = 'leftArm'; g.add(leftArm);
+    var rightArm = new THREE.Mesh(armGeo, blouse); rightArm.position.set(0.44, 1.2, 0); rightArm.name = 'rightArm'; g.add(rightArm);
 
+    // kepala
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 16), skin);
+    head.position.y = 1.85;
+    head.name = 'head';
+    g.add(head);
     // rambut belakang
-    g.fillStyle = RIKA.hairDark;
-    g.beginPath();
-    g.arc(fx, y - 33, 8, 0, 6.283);
-    g.fill();
-
-    // wajah
-    g.fillStyle = RIKA.skin;
-    g.beginPath(); g.ellipse(fx, y - 33, 5.6, 6.2, 0, 0, 6.283); g.fill();
-    // rahang sedikit mengerucut
-    g.fillStyle = RIKA.skin;
-    g.beginPath();
-    g.moveTo(fx - 5.2, y - 30);
-    g.quadraticCurveTo(fx, y - 25.5, fx + 5.2, y - 30);
-    g.quadraticCurveTo(fx + 4.6, y - 34.5, fx, y - 36);
-    g.quadraticCurveTo(fx - 4.6, y - 34.5, fx - 5.2, y - 30);
-    g.closePath(); g.fill();
-
-    // poni berlapis
-    g.fillStyle = RIKA.hair;
-    g.beginPath();
-    g.arc(fx, y - 34, 6.4, Math.PI, 0);
-    g.closePath(); g.fill();
-    g.beginPath();
-    g.moveTo(fx - 6.2, y - 33.5);
-    g.quadraticCurveTo(fx - 4.6, y - 29, fx - 2.4, y - 31);
-    g.quadraticCurveTo(fx - 1, y - 28, fx + 0.4, y - 30.6);
-    g.quadraticCurveTo(fx + 2, y - 27.8, fx + 3.4, y - 30.4);
-    g.quadraticCurveTo(fx + 5, y - 29, fx + 6.2, y - 33.5);
-    g.closePath(); g.fill();
-    // untaian terang
-    g.fillStyle = RIKA.hairLight;
-    g.beginPath();
-    g.moveTo(fx - 3.6, y - 36);
-    g.quadraticCurveTo(fx - 2.6, y - 32.5, fx - 1.6, y - 34);
-    g.quadraticCurveTo(fx - 2.6, y - 37, fx - 3.6, y - 36);
-    g.closePath(); g.fill();
-
-    // side-lock
-    g.fillStyle = RIKA.hair;
-    g.beginPath();
-    g.moveTo(fx - 5.4, y - 33);
-    g.quadraticCurveTo(fx - 7.4, y - 26, fx - 6, y - 21);
-    g.quadraticCurveTo(fx - 4.6, y - 27, fx - 3.4, y - 31);
-    g.closePath(); g.fill();
-    g.beginPath();
-    g.moveTo(fx + 5.4, y - 33);
-    g.quadraticCurveTo(fx + 7.4, y - 26, fx + 6, y - 21);
-    g.quadraticCurveTo(fx + 4.6, y - 27, fx + 3.4, y - 31);
-    g.closePath(); g.fill();
-
+    var backHair = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 16), hairMat);
+    backHair.position.set(0, 1.95, -0.08);
+    backHair.scale.set(1.02, 0.9, 1.05);
+    g.add(backHair);
+    // poni
+    var fringe = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 12), hairMat);
+    fringe.position.set(0, 2.06, 0.02);
+    fringe.scale.set(1.05, 0.6, 1.0);
+    g.add(fringe);
+    var fringeLight = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), hairLight);
+    fringeLight.position.set(0, 2.09, 0.06);
+    fringeLight.scale.set(0.8, 0.4, 0.8);
+    g.add(fringeLight);
     // ahoge
-    g.strokeStyle = RIKA.hairLight; g.lineWidth = 1.4; g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(fx + 1, y - 39.5);
-    g.quadraticCurveTo(fx + 7, y - 45, fx + 3.4, y - 41);
-    g.stroke();
-
-    // alis
-    g.strokeStyle = RIKA.hairDark; g.lineWidth = 0.9; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(fx - 4.2, y - 35.6); g.lineTo(fx - 1.4, y - 35.2); g.stroke();
-    g.beginPath(); g.moveTo(fx + 1.4, y - 35.2); g.lineTo(fx + 4.2, y - 35.6); g.stroke();
-
-    // mata (berkedip)
-    var blink = Math.sin(hero.blink * 0.7) > 0.985;
-    if (!blink) {
-      drawEye(fx - 2.5, y - 32.6);
-      drawEye(fx + 2.5, y - 32.6);
-    } else {
-      g.strokeStyle = '#2e2333'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(fx - 4.2, y - 32.4); g.lineTo(fx - 0.8, y - 32.4); g.stroke();
-      g.beginPath(); g.moveTo(fx + 0.8, y - 32.4); g.lineTo(fx + 4.2, y - 32.4); g.stroke();
-    }
-
+    var ahoge = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 6, 12), hairLight);
+    ahoge.position.set(0.12, 2.55, 0);
+    ahoge.rotation.z = 0.5;
+    g.add(ahoge);
+    // mata
+    var leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), eye); leftEye.position.set(-0.18, 1.86, 0.44); leftEye.name = 'leftEye'; g.add(leftEye);
+    var rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), eye); rightEye.position.set(0.18, 1.86, 0.44); rightEye.name = 'rightEye'; g.add(rightEye);
     // pipi
-    egg(fx - 4.6, y - 29.6, 1.9, 1.2, RIKA.blush);
-    egg(fx + 4.6, y - 29.6, 1.9, 1.2, RIKA.blush);
+    var blushMat = new THREE.MeshToonMaterial({ color: 0xff9a8a, transparent: true, opacity: 0.5 });
+    var leftBlush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), blushMat); leftBlush.position.set(-0.32, 1.72, 0.42); leftBlush.scale.set(1.3, 0.7, 0.6); g.add(leftBlush);
+    var rightBlush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), blushMat); rightBlush.position.set(0.32, 1.72, 0.42); rightBlush.scale.set(1.3, 0.7, 0.6); g.add(rightBlush);
 
-    // mulut
-    g.fillStyle = '#b05a48';
-    g.beginPath(); g.ellipse(fx, y - 28.2, 1.3, 0.9, 0, 0, 6.283); g.fill();
-
-    // partikel ajaib
-    sparkles.forEach(function (sp, i) {
-      var ang = t * sp.sp + sp.a;
-      var x = fx + Math.cos(ang) * sp.r * 0.4;
-      var yy = y - 28 + Math.sin(ang * 1.3) * sp.r * 0.3;
-      var a = 0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 3 + sp.ph + i));
-      g.fillStyle = 'rgba(255,220,180,' + a + ')';
-      g.beginPath(); g.arc(x, yy, 1, 0, 6.283); g.fill();
-    });
+    return { group: g, leftLeg: leftLeg, rightLeg: rightLeg, leftArm: leftArm, rightArm: rightArm, skirt: skirt, head: head, leftEye: leftEye, rightEye: rightEye, fringe: fringe };
   }
 
-  function drawFireflies(t) {
-    for (var i = 0; i < fireflies.length; i++) {
-      var f = fireflies[i];
-      var ang = t * f.sp + f.a;
-      var x = (f.x + Math.cos(ang) * f.r * 0.5 - camX * 0.4) % VW; if (x < 0) x += VW;
-      var y = f.y + Math.sin(ang * 1.3) * f.r * 0.4 - camY * 0.4;
-      var glow = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 3 + f.ph));
-      g.fillStyle = 'rgba(190,255,160,' + glow + ')';
-      g.beginPath(); g.arc(x, y, 2, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(190,255,160,' + glow * 0.3 + ')';
-      g.beginPath(); g.arc(x, y, 5, 0, 6.283); g.fill();
+  var rika = buildRika();
+  scene.add(rika.group);
+  var playerPos = new THREE.Vector3(0, 0, 1.5);
+  rika.group.position.set(0, 0, 1.5);
+
+  // ---- Aman ----
+  var walkTarget = null;
+  var raycaster = new THREE.Raycaster();
+  var pointerNDC = new THREE.Vector2();
+  function onStagePointerDown(e) {
+    if (state !== 'play') return;
+    var rect = renderer.domElement.getBoundingClientRect();
+    pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    var hits = raycaster.intersectObject(ground, false);
+    if (hits.length) {
+      var pt = hits[0].point;
+      walkTarget = new THREE.Vector3(pt.x, 0, pt.z);
     }
   }
-
-  function nearPrompt(px, py) {
-    var dx = hero.x - px, dy = hero.y - py;
-    return Math.sqrt(dx * dx + dy * dy) < 30;
-  }
-
-  function drawPrompt(t) {
-    if (state !== 'play' && state !== 'intro') return;
-    if (dlg.classList.contains('open') || finaleEl.classList.contains('open')) return;
-    if (nearPrompt(guide.x, guide.y)) {
-      var x = guide.x - camX, y = guide.y - camY - 40;
-      var w = 210;
-      g.fillStyle = 'rgba(16,20,40,0.9)';
-      roundedRect(x - w / 2, y - 12, w, 24, 12); g.fill();
-      g.fillStyle = '#ffd9a0';
-      g.font = '700 11px "Nunito", sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Tekan E — bicara dengan Maxodus', x, y);
-    }
-  }
+  renderer.domElement.addEventListener('pointerdown', onStagePointerDown);
+  renderer.domElement.addEventListener('pointerdown', ensureAudio);
 
   // ---- Interaction ----
+  var currentNear = null;
+  function nearestRelic() {
+    var best = null, bestD = 2.6;
+    for (var i = 0; i < relicPositions.length; i++) {
+      var d = Math.sqrt(Math.pow(playerPos.x - relicPositions[i].x, 2) + Math.pow(playerPos.z - relicPositions[i].z, 2));
+      if (d < bestD) { bestD = d; best = relicDefs[i]; }
+    }
+    return best;
+  }
+  function nearGuide() {
+    var d = Math.sqrt(playerPos.x * playerPos.x + Math.pow(playerPos.z - (-0.5), 2));
+    return d < 2.6;
+  }
   function tryInteract() {
-    if (nearPrompt(guide.x, guide.y)) {
+    if (nearGuide()) {
       crackle();
       showDialog([
         { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
         { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
         { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
         { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
-          { label: 'MULAI', primary: true, cb: function () { state = 'play'; } },
+          { label: 'MULAI', primary: true, cb: function () { state = 'play'; walkTarget = null; } },
           { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
         ] }
       ]);
       return;
     }
-    var found = null;
-    for (var i = 0; i < questStones.length; i++) {
-      var s = questStones[i];
-      if (Math.abs(hero.x - s.x) < 24 && Math.abs(hero.y - s.y) < 24) { found = s; break; }
-    }
-    if (!found) return;
+    var near = nearestRelic();
+    if (!near) return;
     crackle();
-    var p = projects.filter(function (x) { return x.id === found.id; })[0];
+    var p = near.p;
     if (done[p.id]) {
       showDialog([{ name: p.name + ' · ' + p.lang, text: p.scene, actions: [
         { label: 'BACA KISAH', primary: true, cb: function () { openStory(p); } },
@@ -935,7 +635,7 @@
       'Enam mesin menyala, dan langit terang kembali.\n\n' +
       'Maxodus tersenyum padamu.\n"Kerja bagus, Rika. Kau memang satu-satunya yang bisa."\n\n' +
       'Laboratorium pulih. Enam proyek ini hidup di GitHub, dan beberapa masih terus tumbuh.\n\n' +
-      '© 2026 Maxodus · Dibangun dengan Canvas2D + Web Audio.';
+      '© 2026 Maxodus · Dibangun dengan Three.js + Web Audio.';
     finaleActions.innerHTML = '';
     var gh = document.createElement('a');
     gh.className = 'btn primary'; gh.href = 'https://github.com/Maxodus126'; gh.target = '_blank'; gh.rel = 'noopener';
@@ -945,74 +645,108 @@
     again.addEventListener('click', function () {
       done = {}; saveProgress(); updateQuestUI();
       finaleEl.classList.remove('open'); finaleEl.setAttribute('aria-hidden', 'true');
-      state = 'play'; hero.x = SPAWN.x; hero.y = SPAWN.y; walkTarget = null;
+      state = 'play'; walkTarget = null;
+      playerPos.set(0, 0, 1.5);
+      rika.group.position.copy(playerPos);
     });
     finaleActions.appendChild(gh); finaleActions.appendChild(again);
     finaleEl.classList.add('open'); finaleEl.setAttribute('aria-hidden', 'false');
   }
 
-  // ---- Move ----
-  function move(dt) {
-    var dx = 0, dy = 0;
-    if (keys['w']) dy -= 1;
-    if (keys['s']) dy += 1;
+  // ---- Loop ----
+  var clock = new THREE.Clock();
+  var moveSpeed = 5;
+  var phase = 0;
+  var blinkTimer = 0;
+
+  function updatePrompt() {
+    currentNear = nearGuide() ? 'guide' : (nearestRelic() ? 'relic' : null);
+    if (state === 'play' && currentNear && !dlg.classList.contains('open')) {
+      promptText.textContent = currentNear === 'guide' ? 'Tekan E — bicara dengan Maxodus' : 'Tekan E — periksa mesin';
+      promptEl.classList.add('visible');
+      promptEl.hidden = false;
+    } else {
+      promptEl.classList.remove('visible');
+    }
+  }
+
+  function tick() {
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+
+    // gerak
+    var dx = 0, dz = 0;
+    if (keys['w']) dz -= 1;
+    if (keys['s']) dz += 1;
     if (keys['a']) dx -= 1;
     if (keys['d']) dx += 1;
-    if (!dx && !dy && walkTarget && state === 'play') {
-      var ax = walkTarget.x - hero.x, ay = walkTarget.y - hero.y;
-      var d = Math.sqrt(ax * ax + ay * ay);
-      if (d > 4) { dx = ax / d; dy = ay / d; } else { walkTarget = null; }
+    if (!dx && !dz && walkTarget) {
+      var vx = walkTarget.x - playerPos.x, vz = walkTarget.z - playerPos.z;
+      var dist = Math.sqrt(vx * vx + vz * vz);
+      if (dist > 0.3) { dx = vx / dist; dz = vz / dist; } else { walkTarget = null; }
     }
-    if (dx || dy) {
-      var len = Math.sqrt(dx * dx + dy * dy);
-      dx /= len; dy /= len;
-      var speed = 75;
-      var nx = hero.x + dx * speed * dt;
-      var ny = hero.y + dy * speed * dt;
-      var l = Math.floor((nx + 2) / TS), r = Math.floor((nx + HEROW - 2) / TS);
-      var t = Math.floor((hero.y + 2) / TS), b = Math.floor((hero.y + HEROH - 2) / TS);
-      if (!(solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b))) hero.x = nx;
-      l = Math.floor((hero.x + 2) / TS); r = Math.floor((hero.x + HEROW - 2) / TS);
-      t = Math.floor((ny + 2) / TS); b = Math.floor((ny + HEROH - 2) / TS);
-      if (!(solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b))) hero.y = ny;
-      if (dx > 0.01) hero.dir = 1; else if (dx < -0.01) hero.dir = -1;
-      if (dy !== 0 && Math.abs(dy) > Math.abs(dx)) hero.dir = dy > 0 ? 1 : -1;
-      hero.phase += dt * 6;
+    var moving = (dx !== 0 || dz !== 0);
+    if (moving) {
+      var len = Math.sqrt(dx * dx + dz * dz);
+      dx /= len; dz /= len;
+      var nx = playerPos.x + dx * moveSpeed * dt;
+      var nz = playerPos.z + dz * moveSpeed * dt;
+      var r = Math.sqrt(nx * nx + nz * nz);
+      if (r > W) { nx *= W / r; nz *= W / r; }
+      var blocked = false;
+      for (var ti = 0; ti < treeObstacles.length; ti++) {
+        var tr = treeObstacles[ti];
+        if (Math.sqrt((nx - tr.x) * (nx - tr.x) + (nz - tr.z) * (nz - tr.z)) < tr.r) { blocked = true; break; }
+      }
+      if (blocked) { nx = playerPos.x; nz = playerPos.z; }
+      playerPos.set(nx, 0, nz);
+      phase += dt * 9;
+      var heading = Math.atan2(dx, dz);
+      rika.group.rotation.y = heading;
     } else {
-      hero.phase += dt * 0.5;
+      phase = 0;
     }
-    hero.x = Math.max(20, Math.min(hero.x, COLS * TS - 32));
-    hero.y = Math.max(20, Math.min(hero.y, ROWS * TS - 24));
+    rika.group.position.copy(playerPos);
+
+    // animasi
+    var swing = moving ? Math.sin(phase) * 0.9 : Math.sin(t * 2) * 0.12;
+    rika.leftLeg.rotation.x = swing;
+    rika.rightLeg.rotation.x = -swing;
+    rika.leftArm.rotation.x = -swing * 1.2;
+    rika.rightArm.rotation.x = swing * 1.2;
+    var hop = moving ? Math.abs(Math.sin(phase)) * 0.12 : Math.sin(t * 2.2) * 0.04;
+    rika.group.position.y = hop;
+    rika.skirt.rotation.z = swing * 0.18;
+    rika.skirt.position.y = 0.82 + hop;
+    rika.fringe.position.y = 2.06 + hop;
+    // kedip
+    blinkTimer += dt;
+    var blink = Math.sin(blinkTimer * 0.7) > 0.99;
+    rika.leftEye.scale.y = blink ? 0.1 : 1;
+    rika.rightEye.scale.y = blink ? 0.1 : 1;
+
+    // guide orb bob
+    guideOrb.position.y = 1.2 + Math.sin(t * 2) * 0.15;
+
+    // relics float/rotate
+    relicMeshes.forEach(function (rm, i) {
+      rm.crystal.position.y = 1.6 + Math.sin(t * 1.6 + i) * 0.12;
+      rm.crystal.rotation.y = t * 0.8;
+      rm.ring.rotation.z = t * 0.6;
+      var doneFlag = !!done[rm.def.p.id];
+      rm.crystal.material.emissiveIntensity = doneFlag ? 0.8 : 0.35;
+      relicLights[i].intensity = doneFlag ? 1.8 : 1.2;
+    });
+
+    // kamera
+    var targetCam = new THREE.Vector3(playerPos.x, 5.2, playerPos.z + 6.5);
+    camera.position.lerp(targetCam, 1 - Math.exp(-3 * dt));
+    camera.lookAt(playerPos.x, 1.6, playerPos.z);
+
+    updatePrompt();
+    renderer.render(scene, camera);
   }
-
-  // ---- Frame ----
-  function frame(ts) {
-    var t = ts / 1000;
-    var dt = Math.min((ts - last) / 1000, 0.05);
-    last = ts;
-    tNow = t; dtNow = dt;
-
-    if (state === 'play') {
-      move(dt);
-      hero.blink += dt;
-    }
-
-    camX = Math.max(0, Math.min(hero.x - 250, COLS * TS - VW));
-    camY = Math.max(0, Math.min(hero.y - 135, ROWS * TS - VH));
-
-    drawSky(t);
-    drawMeadow();
-    drawPath();
-    drawFlowers();
-    treeList.forEach(drawTree);
-    questStones.forEach(function (s) { drawRelic(s, t); });
-    drawGuide();
-    drawHero(t);
-    drawFireflies(t);
-    drawPrompt(t);
-
-    requestAnimationFrame(frame);
-  }
+  renderer.setAnimationLoop(tick);
 
   // ---- Boot ----
   function beginIntro() {
@@ -1022,7 +756,7 @@
       { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
       { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
       { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
-        { label: 'MULAI', primary: true, cb: function () { state = 'play'; } },
+        { label: 'MULAI', primary: true, cb: function () { state = 'play'; walkTarget = null; } },
         { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
       ] }
     ]);
@@ -1047,17 +781,7 @@
   loaderPct.textContent = '100%';
   loader.classList.add('done');
 
-  if (canvas && canvas.getContext) {
-    try {
-      requestAnimationFrame(frame);
-      beginIntro();
-    } catch (err) {
-      if (window.console) console.error('[portfolio] failed', err);
-      fallback.hidden = false;
-    }
-  } else {
-    fallback.hidden = false;
-  }
+  try { beginIntro(); } catch (err) { if (window.console) console.error('[portfolio] intro failed', err); }
 
   var _finaleFired = false;
   (function watch() {
@@ -1066,7 +790,7 @@
       finale();
       return;
     }
-    if (!_finaleFired) requestAnimationFrame(watch);
+    if (!_finaleFired) setTimeout(watch, 300);
   })();
 
 })();

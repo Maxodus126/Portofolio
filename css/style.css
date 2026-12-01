@@ -34,17 +34,27 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   position: fixed; inset: 0; z-index: 0;
   overflow: hidden; background: #131a2e;
 }
-#rpg {
-  position: absolute; left: 50%; top: 50%;
-  width: min(100vw, 1280px);
-  aspect-ratio: 520 / 270;
-  transform: translate(-50%, -50%);
-}
+#stage { position: absolute; inset: 0; }
 #rpg-scan {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(8, 10, 22, .45) 100%);
   pointer-events: none;
 }
+
+/* ---------- Prompt interaksi ---------- */
+.prompt {
+  position: fixed; left: 50%; top: 62%; z-index: 26;
+  transform: translateX(-50%);
+  background: rgba(16, 20, 40, .92);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 18px;
+  font-family: var(--head); font-weight: 700; font-size: 12px;
+  color: #ffd9a0; letter-spacing: .03em;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.prompt.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+.prompt:not(.visible) { opacity: 0; transform: translateX(-50%) translateY(6px); pointer-events: none; }
 
 /* ---------- Loader ---------- */
 .loader {
