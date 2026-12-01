@@ -1,7 +1,7 @@
 /* ============================================================
-   Maxodus — RPG Quest Anime (v9)
-   Visual anime anti-alias: langit gradien, gunung, padang rumput,
-   karakter chibi, altar kristal. Alur quest / logic tetap.
+   Maxodus — RPG Quest Anime (v10) — Rika, the Tech Gremlin
+   Protagonis wanita bergaya anime (mata besar, poni berlapis,
+   side-lock, skirt, rambut & rok berayun). Alur quest tetap.
    ============================================================ */
 (function () {
   'use strict';
@@ -72,7 +72,7 @@
     questCount.textContent = completed + '/6';
     questCount.classList.toggle('done', completed === 6);
     questHint.textContent = completed === 6
-      ? 'Semua mesin menyala. Ruang Kendali terbuka!'
+      ? 'Enam mesin menyala. Ruang Kendali terbuka!'
       : 'Perbaiki semua mesin untuk membuka Ruang Kendali.';
     questList.innerHTML = '';
     projects.forEach(function (p) {
@@ -290,7 +290,6 @@
   });
   window.addEventListener('pointerdown', ensureAudio);
 
-  // Sentuh: D-pad
   var touchPad = $('touchpad');
   if (touchPad) {
     touchPad.querySelectorAll('button').forEach(function (b) {
@@ -302,7 +301,6 @@
     });
   }
 
-  // Sentuh: klik kanvas → berjalan / interaksi
   var walkTarget = null;
   canvas.addEventListener('pointerdown', function (e) {
     if (state !== 'play') return;
@@ -332,7 +330,6 @@
   // ---- World (collision grid) ----
   var TS = 16, VW = 520, VH = 270;
   var ROWS = 20, COLS = 40;
-  var GRASS_Y = 12, WALK_Y = 13;
   var SPAWN = { x: 48, y: 196 };
   var HEROW = 12, HEROH = 14;
 
@@ -343,8 +340,8 @@
       for (var x = 0; x < COLS; x++) {
         var t = 0;
         if (y === 0 || y === ROWS - 1 || x === 0 || x === COLS - 1) t = 4;
-        else if (y === GRASS_Y || y === WALK_Y) t = 1;
-        else if (y > WALK_Y) t = 3;
+        else if (y === 12 || y === 13) t = 1;
+        else if (y > 13) t = 3;
         row.push(t);
       }
       map.push(row);
@@ -367,7 +364,6 @@
         if (map[y][x] === 5) treeList.push({ x: x * TS + 8, y: y * TS });
   })();
 
-  // Quest relics (duduk di padang rumput)
   var questStones = [
     { id: 'winmac', x: 64, y: 186 },
     { id: 'allsense', x: 150, y: 186 },
@@ -388,7 +384,6 @@
     return ((h ^ (h >> 16)) >>> 0) / 4294967295;
   }
 
-  // image cache
   var imgs = {};
   function imgFor(p) {
     if (!imgs[p.id]) {
@@ -417,7 +412,7 @@
     g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill();
   }
 
-  // ---- Dekorasi statis ----
+  // ---- Dekorasi ----
   var stars = [];
   (function () { for (var i = 0; i < 60; i++) stars.push([rnd() * VW, rnd() * 90, rnd() < 0.2 ? 1.8 : 1, rnd() * 6.28]); })();
   var clouds = [];
@@ -432,6 +427,8 @@
   (function () {
     for (var i = 0; i < 60; i++) flowers.push({ x: rnd() * VW, y: 190 + rnd() * 60, c: ['#ff9db0', '#ffd26a', '#c9a2ff', '#fff'][(rnd() * 4) | 0], s: rnd() < 0.3 ? 3 : 2 });
   })();
+  var sparkles = [];
+  (function () { for (var i = 0; i < 8; i++) sparkles.push({ a: rnd() * 6.28, r: 10 + rnd() * 14, sp: 0.6 + rnd() * 1.2, ph: rnd() * 6.28 }); })();
 
   // ---- Draw ----
   function drawSky(t) {
@@ -449,7 +446,6 @@
       g.fillStyle = 'rgba(255,240,220,' + tw + ')';
       g.beginPath(); g.arc((st[0] - camX * 0.1) % VW, st[1], st[2], 0, 6.283); g.fill();
     }
-    // matahari terbenam
     var sunX = 420 - camX * 0.06;
     var sun = g.createRadialGradient(sunX, 108, 4, sunX, 108, 46);
     sun.addColorStop(0, 'rgba(255,240,200,0.95)');
@@ -459,7 +455,6 @@
     g.fillRect(sunX - 50, 58, 100, 100);
     egg(sunX, 110, 22, 14, '#ffe0b0');
 
-    // awan
     g.fillStyle = 'rgba(255,200,190,0.18)';
     clouds.forEach(function (c) {
       c.x += c.sp * dtNow;
@@ -471,7 +466,6 @@
       egg(x + 15 * c.s, y + 3 * c.s, 13 * c.s, 6 * c.s, 'rgba(255,210,200,0.25)');
     });
 
-    // gunung jauh (parallax)
     drawMountains(0.25, 120, '#3c2c52', 40);
     drawMountains(0.45, 140, '#4a3560', 34);
   }
@@ -488,7 +482,6 @@
     g.lineTo(VW, 150);
     g.closePath();
     g.fill();
-    // haze tipis
     g.fillStyle = 'rgba(160,120,170,0.10)';
     g.fillRect(0, 130, VW, 30);
   }
@@ -510,7 +503,6 @@
     g.lineTo(0, VH);
     g.closePath();
     g.fill();
-    // tepi rumput terang
     g.strokeStyle = 'rgba(160,220,150,0.5)';
     g.lineWidth = 3;
     g.beginPath();
@@ -524,16 +516,13 @@
 
   function drawPath() {
     var pts = [[-20, 214], [60, 208], [150, 212], [236, 206], [322, 212], [408, 207], [494, 211], [560, 210]];
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    // tepi gelap
+    g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = 'rgba(120,90,50,0.5)';
     g.lineWidth = 20;
     g.beginPath();
     g.moveTo(pts[0][0] - camX, pts[0][1] - camY);
     for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0] - camX, pts[i][1] - camY);
     g.stroke();
-    // inti pasir
     var gr = g.createLinearGradient(0, 0, 0, 20);
     gr.addColorStop(0, '#d9b378');
     gr.addColorStop(1, '#c1985f');
@@ -561,14 +550,11 @@
     var x = tr.x - camX, y = tr.y - camY;
     if (x < -80 || x > VW + 80) return;
     var h = hash2(tr.x | 0, tr.y | 0);
-    // bayangan
     egg(x, y + 12, 18, 5, 'rgba(0,0,0,0.22)');
-    // batang
     g.fillStyle = '#6d4a33';
     roundedRect(x - 4, y - 14, 8, 18, 3); g.fill();
     g.fillStyle = '#7d5a40';
     roundedRect(x - 4, y - 14, 3, 18, 2); g.fill();
-    // kanopi
     var canopy = h > 0.5 ? ['#2f6b46', '#3c8357', '#4a9565'] : ['#275a4a', '#34705c', '#44826c'];
     g.fillStyle = canopy[2];
     g.beginPath(); g.arc(x, y - 26, 16, 0, 6.283); g.fill();
@@ -577,7 +563,6 @@
     g.beginPath(); g.arc(x + 11, y - 20, 11, 0, 6.283); g.fill();
     g.fillStyle = canopy[0];
     g.beginPath(); g.arc(x - 2, y - 36, 12, 0, 6.283); g.fill();
-    // sorot
     g.fillStyle = 'rgba(255,255,255,0.18)';
     g.beginPath(); g.arc(x - 4, y - 40, 6, 0, 6.283); g.fill();
   }
@@ -590,7 +575,6 @@
     var col = p.color;
     var floatY = Math.sin(t * 1.6 + s.x) * 3;
 
-    // berkas cahaya
     var beam = g.createLinearGradient(0, y - 70, 0, y + 10);
     beam.addColorStop(0, 'rgba(255,255,255,0)');
     beam.addColorStop(0.6, 'rgba(255,255,230,' + (isDone ? 0.22 : 0.10) + ')');
@@ -601,12 +585,10 @@
     g.lineTo(x + 26, y + 8); g.lineTo(x - 26, y + 8);
     g.closePath(); g.fill();
 
-    // platform melayang
     egg(x, y + 8 + floatY * 0.3, 22, 6, 'rgba(20,26,50,0.55)');
     egg(x, y + 6 + floatY * 0.3, 20, 5, 'rgba(60,70,110,0.9)');
     egg(x, y + 6 + floatY * 0.3, 20, 3, 'rgba(90,105,150,0.9)');
 
-    // kristal
     var cy = y - 6 + floatY;
     var glow = g.createRadialGradient(x, cy, 2, x, cy, 30);
     glow.addColorStop(0, 'rgba(255,255,255,' + (isDone ? 0.55 : 0.3) + ')');
@@ -629,7 +611,6 @@
     g.lineTo(x, cy - 6);
     g.closePath(); g.fill();
 
-    // logo aplikasi di dalam kristal
     var img = imgFor(p);
     if (img.complete && img.naturalWidth) {
       g.save();
@@ -638,7 +619,6 @@
       g.restore();
     }
 
-    // plakat nama
     var labelW = p.name.length * 6.5 + 18;
     g.fillStyle = 'rgba(16,20,40,0.9)';
     roundedRect(x - labelW / 2, cy - 46, labelW, 17, 9); g.fill();
@@ -651,7 +631,6 @@
       g.fillStyle = '#7ee0a0';
       g.font = '800 12px "Baloo 2", sans-serif';
       g.fillText('✓', x + 4, cy - 32);
-      // kilau
       var sp = Math.abs(Math.sin(t * 3 + s.x));
       egg(x + 14, cy - 18, 3 * sp + 0.5, 3 * sp + 0.5, 'rgba(255,255,255,0.8)');
     }
@@ -665,104 +644,213 @@
     glow.addColorStop(1, 'rgba(255,220,170,0)');
     g.fillStyle = glow;
     g.fillRect(x - 26, y + bob - 26, 52, 52);
-    // badan spirit
     egg(x, y + bob, 9, 11, '#ffe3b3');
     egg(x, y + bob, 7, 9, '#ffcf9a');
-    // mata
     g.fillStyle = '#3a2a1c';
     g.beginPath(); g.arc(x - 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
     g.beginPath(); g.arc(x + 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
-    // pipi
     egg(x - 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
     egg(x + 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
-    // senyum
     g.strokeStyle = '#6b4a30'; g.lineWidth = 1.2; g.lineCap = 'round';
     g.beginPath(); g.arc(x, y + bob + 2, 3, 0.3, Math.PI - 0.3); g.stroke();
-    // bintang kecil
     g.fillStyle = 'rgba(255,255,255,0.9)';
     g.beginPath(); g.arc(x + 10, y + bob - 8, 1.4, 0, 6.283); g.fill();
     g.beginPath(); g.arc(x - 9, y + bob - 10, 1, 0, 6.283); g.fill();
+  }
+
+  // ---- Rika: protagonis wanita anime ----
+  var RIKA = {
+    hair: '#7e4a36', hairDark: '#63382a', hairLight: '#a5674a',
+    skin: '#ffe2c9', skinShade: '#f0c7a6',
+    eye: '#7fb7d9', pupil: '#2a3550',
+    blush: 'rgba(255,120,120,0.35)',
+    blouse: '#f4f6fb', blouseShade: '#dfe4f0',
+    collar: '#e0558f', skirt: '#e0558f', skirtDark: '#c54877',
+    socks: '#efe9e1', shoes: '#4a3a66'
+  };
+
+  function drawEye(cx, cy) {
+    // bulu mata atas
+    g.fillStyle = '#2e2333';
+    g.beginPath();
+    g.moveTo(cx - 3, cy - 1);
+    g.quadraticCurveTo(cx, cy - 4, cx + 3, cy - 1);
+    g.quadraticCurveTo(cx + 2.6, cy + 2.5, cx, cy + 2.8);
+    g.quadraticCurveTo(cx - 2.6, cy + 2.5, cx - 3, cy - 1);
+    g.closePath(); g.fill();
+    // iris
+    var iris = g.createRadialGradient(cx, cy, 0.2, cx, cy, 2.2);
+    iris.addColorStop(0, '#cfe8ff');
+    iris.addColorStop(0.5, RIKA.eye);
+    iris.addColorStop(1, RIKA.pupil);
+    g.fillStyle = iris;
+    g.beginPath(); g.arc(cx, cy, 1.9, 0, 6.283); g.fill();
+    // pupil
+    g.fillStyle = RIKA.pupil;
+    g.beginPath(); g.ellipse(cx, cy + 0.4, 0.8, 1.1, 0, 0, 6.283); g.fill();
+    // sorot
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(cx - 0.7, cy - 0.7, 0.6, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(cx + 1.1, cy + 0.9, 0.35, 0, 6.283); g.fill();
+    // bulu mata bawah tipis
+    g.strokeStyle = 'rgba(46,35,51,0.5)'; g.lineWidth = 0.7;
+    g.beginPath(); g.moveTo(cx - 2.4, cy + 2.4); g.quadraticCurveTo(cx, cy + 3.2, cx + 2.4, cy + 2.4); g.stroke();
   }
 
   function drawHero(t) {
     var hx = hero.x - camX, hy = hero.y - camY;
     var fx = hx + 6, fy = hy + 12;
     var moving = keys['w'] || keys['s'] || keys['a'] || keys['d'] || (walkTarget && state === 'play');
-    var bob = moving ? Math.abs(Math.sin(t * 13)) * 1.6 : Math.sin(t * 2) * 0.7;
+    var ph = moving ? t * 14 : t * 2;
+    var bob = moving ? Math.abs(Math.sin(ph)) * 1.8 : Math.sin(ph) * 0.7;
     var y = fy - bob;
-    var swing = moving ? Math.sin(t * 13) : Math.sin(t * 2);
+    var leg = Math.sin(ph);
+    var arm = moving ? -leg : Math.sin(t * 2) * 0.5;
+    var hairSway = moving ? Math.sin(t * 7) * 1.6 : Math.sin(t * 2) * 0.7;
 
     // bayangan
-    egg(fx, fy + 1, 10, 3, 'rgba(0,0,0,0.25)');
+    egg(fx, fy + 1, 11, 3, 'rgba(0,0,0,0.25)');
 
-    // kaki
-    var legL = swing > 0 ? 3 : -3;
-    var legR = -legL;
-    g.fillStyle = '#28304e';
-    roundedRect(fx - 4 + legL * 0.6, y - 5, 4, 5, 2); g.fill();
-    roundedRect(fx + 0 + legR * 0.6, y - 5, 4, 5, 2); g.fill();
-    // sepatu
-    g.fillStyle = '#5a3a2a';
-    roundedRect(fx - 5 + legL * 0.6, y - 2, 6, 3, 1.5); g.fill();
-    roundedRect(fx - 1 + legR * 0.6, y - 2, 6, 3, 1.5); g.fill();
+    // kaki (kaus kaki + sepatu)
+    g.fillStyle = RIKA.socks;
+    roundedRect(fx - 5 + arm * 0.5, y - 6, 3.6, 5, 1.6); g.fill();
+    roundedRect(fx + 1.4 - arm * 0.5, y - 6, 3.6, 5, 1.6); g.fill();
+    g.fillStyle = RIKA.shoes;
+    roundedRect(fx - 5.6 + arm * 0.5, y - 2.2, 4.8, 2.6, 1.4); g.fill();
+    roundedRect(fx + 0.8 - arm * 0.5, y - 2.2, 4.8, 2.6, 1.4); g.fill();
 
-    // badan (jaket)
-    g.fillStyle = '#3a55a8';
-    roundedRect(fx - 7, y - 18, 14, 13, 5); g.fill();
-    // panel depan terang
-    g.fillStyle = '#4a68bf';
-    roundedRect(fx - 3, y - 18, 6, 13, 4); g.fill();
-    // hood
-    egg(fx, y - 16, 8, 4, '#35509c');
-    // lengan
-    g.fillStyle = '#35509c';
-    roundedRect(fx - 9, y - 17 + swing * 0.8, 4, 7, 2); g.fill();
-    roundedRect(fx + 5, y - 17 - swing * 0.8, 4, 7, 2); g.fill();
-    // tangan
-    egg(fx - 7, y - 10 + swing * 0.8, 2, 2, '#ffe0bd');
-    egg(fx + 7, y - 10 - swing * 0.8, 2, 2, '#ffe0bd');
-
-    // kepala
-    egg(fx, y - 24, 6.5, 6.5, '#ffe0bd');
-    // rambut
-    g.fillStyle = '#4a3226';
+    // rok (A-line) melayang
+    var skirtSway = leg * 1.4;
+    g.fillStyle = RIKA.skirt;
     g.beginPath();
-    g.arc(fx, y - 25, 6.5, Math.PI, 0);
+    g.moveTo(fx - 6, y - 13.5);
+    g.lineTo(fx - 8.5 + skirtSway * 0.6, y - 5);
+    g.quadraticCurveTo(fx, y - 3.5, fx + 8.5 + skirtSway * 0.6, y - 5);
+    g.lineTo(fx + 6, y - 13.5);
     g.closePath(); g.fill();
-    // poni
-    g.fillStyle = '#5a3f30';
+    // lipatan rok
+    g.strokeStyle = RIKA.skirtDark; g.lineWidth = 0.8;
     g.beginPath();
-    g.moveTo(fx - 6, y - 25);
-    g.quadraticCurveTo(fx - 4, y - 30, fx - 1, y - 27);
-    g.quadraticCurveTo(fx + 1, y - 31, fx + 3, y - 27);
-    g.quadraticCurveTo(fx + 6, y - 30, fx + 6, y - 25);
-    g.closePath(); g.fill();
-    // ahoge
-    g.strokeStyle = '#5a3f30'; g.lineWidth = 1.5; g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(fx + 1, y - 30);
-    g.quadraticCurveTo(fx + 8, y - 36, fx + 4, y - 32);
+    g.moveTo(fx - 3, y - 13); g.lineTo(fx - 4.5 + skirtSway * 0.6, y - 5.5);
+    g.moveTo(fx + 3, y - 13); g.lineTo(fx + 4.5 + skirtSway * 0.6, y - 5.5);
     g.stroke();
-    // mata
-    var blink = Math.sin(hero.blink * 0.7) > 0.98;
+
+    // lengan (blus) + tangan
+    g.fillStyle = RIKA.blouse;
+    roundedRect(fx - 8.5, y - 19 + arm * 1.4, 3.6, 8, 1.6); g.fill();
+    roundedRect(fx + 4.9, y - 19 - arm * 1.4, 3.6, 8, 1.6); g.fill();
+    egg(fx - 7, y - 11 + arm * 1.4, 1.9, 2, RIKA.skin);
+    egg(fx + 7, y - 11 - arm * 1.4, 1.9, 2, RIKA.skin);
+
+    // badan
+    g.fillStyle = RIKA.blouse;
+    roundedRect(fx - 6.2, y - 21.5, 12.4, 9, 4.6); g.fill();
+    g.fillStyle = RIKA.blouseShade;
+    roundedRect(fx + 1, y - 21.5, 5.2, 9, 4); g.fill();
+    // kerah sailor
+    g.fillStyle = RIKA.collar;
+    g.beginPath();
+    g.moveTo(fx - 4.5, y - 21);
+    g.lineTo(fx - 2, y - 18.5); g.lineTo(fx, y - 20.5);
+    g.lineTo(fx + 2, y - 18.5); g.lineTo(fx + 4.5, y - 21);
+    g.closePath(); g.fill();
+    egg(fx, y - 20.6, 1.8, 1.1, RIKA.collar);
+
+    // leher
+    g.fillStyle = RIKA.skin;
+    g.fillRect(fx - 1.8, y - 27, 3.6, 6);
+
+    // rambut belakang
+    g.fillStyle = RIKA.hairDark;
+    g.beginPath();
+    g.arc(fx, y - 33, 8, 0, 6.283);
+    g.fill();
+
+    // wajah
+    g.fillStyle = RIKA.skin;
+    g.beginPath(); g.ellipse(fx, y - 33, 5.6, 6.2, 0, 0, 6.283); g.fill();
+    // rahang sedikit mengerucut
+    g.fillStyle = RIKA.skin;
+    g.beginPath();
+    g.moveTo(fx - 5.2, y - 30);
+    g.quadraticCurveTo(fx, y - 25.5, fx + 5.2, y - 30);
+    g.quadraticCurveTo(fx + 4.6, y - 34.5, fx, y - 36);
+    g.quadraticCurveTo(fx - 4.6, y - 34.5, fx - 5.2, y - 30);
+    g.closePath(); g.fill();
+
+    // poni berlapis
+    g.fillStyle = RIKA.hair;
+    g.beginPath();
+    g.arc(fx, y - 34, 6.4, Math.PI, 0);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(fx - 6.2, y - 33.5);
+    g.quadraticCurveTo(fx - 4.6, y - 29, fx - 2.4, y - 31);
+    g.quadraticCurveTo(fx - 1, y - 28, fx + 0.4, y - 30.6);
+    g.quadraticCurveTo(fx + 2, y - 27.8, fx + 3.4, y - 30.4);
+    g.quadraticCurveTo(fx + 5, y - 29, fx + 6.2, y - 33.5);
+    g.closePath(); g.fill();
+    // untaian terang
+    g.fillStyle = RIKA.hairLight;
+    g.beginPath();
+    g.moveTo(fx - 3.6, y - 36);
+    g.quadraticCurveTo(fx - 2.6, y - 32.5, fx - 1.6, y - 34);
+    g.quadraticCurveTo(fx - 2.6, y - 37, fx - 3.6, y - 36);
+    g.closePath(); g.fill();
+
+    // side-lock
+    g.fillStyle = RIKA.hair;
+    g.beginPath();
+    g.moveTo(fx - 5.4, y - 33);
+    g.quadraticCurveTo(fx - 7.4, y - 26, fx - 6, y - 21);
+    g.quadraticCurveTo(fx - 4.6, y - 27, fx - 3.4, y - 31);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(fx + 5.4, y - 33);
+    g.quadraticCurveTo(fx + 7.4, y - 26, fx + 6, y - 21);
+    g.quadraticCurveTo(fx + 4.6, y - 27, fx + 3.4, y - 31);
+    g.closePath(); g.fill();
+
+    // ahoge
+    g.strokeStyle = RIKA.hairLight; g.lineWidth = 1.4; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(fx + 1, y - 39.5);
+    g.quadraticCurveTo(fx + 7, y - 45, fx + 3.4, y - 41);
+    g.stroke();
+
+    // alis
+    g.strokeStyle = RIKA.hairDark; g.lineWidth = 0.9; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(fx - 4.2, y - 35.6); g.lineTo(fx - 1.4, y - 35.2); g.stroke();
+    g.beginPath(); g.moveTo(fx + 1.4, y - 35.2); g.lineTo(fx + 4.2, y - 35.6); g.stroke();
+
+    // mata (berkedip)
+    var blink = Math.sin(hero.blink * 0.7) > 0.985;
     if (!blink) {
-      g.fillStyle = '#2a2333';
-      g.beginPath(); g.ellipse(fx - 2.5, y - 23, 1.8, 2.2, 0, 0, 6.283); g.fill();
-      g.beginPath(); g.ellipse(fx + 2.5, y - 23, 1.8, 2.2, 0, 0, 6.283); g.fill();
-      g.fillStyle = '#fff';
-      g.beginPath(); g.arc(fx - 3, y - 24, 0.6, 0, 6.283); g.fill();
-      g.beginPath(); g.arc(fx + 2, y - 24, 0.6, 0, 6.283); g.fill();
+      drawEye(fx - 2.5, y - 32.6);
+      drawEye(fx + 2.5, y - 32.6);
     } else {
-      g.strokeStyle = '#2a2333'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(fx - 4, y - 23); g.lineTo(fx - 1, y - 23); g.stroke();
-      g.beginPath(); g.moveTo(fx + 1, y - 23); g.lineTo(fx + 4, y - 23); g.stroke();
+      g.strokeStyle = '#2e2333'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(fx - 4.2, y - 32.4); g.lineTo(fx - 0.8, y - 32.4); g.stroke();
+      g.beginPath(); g.moveTo(fx + 0.8, y - 32.4); g.lineTo(fx + 4.2, y - 32.4); g.stroke();
     }
+
     // pipi
-    egg(fx - 5, y - 20, 2, 1.2, 'rgba(255,150,140,0.45)');
-    egg(fx + 5, y - 20, 2, 1.2, 'rgba(255,150,140,0.45)');
+    egg(fx - 4.6, y - 29.6, 1.9, 1.2, RIKA.blush);
+    egg(fx + 4.6, y - 29.6, 1.9, 1.2, RIKA.blush);
+
     // mulut
-    g.strokeStyle = '#a06040'; g.lineWidth = 1; g.lineCap = 'round';
-    g.beginPath(); g.arc(fx, y - 18, 1.6, 0.6, Math.PI - 0.6); g.stroke();
+    g.fillStyle = '#b05a48';
+    g.beginPath(); g.ellipse(fx, y - 28.2, 1.3, 0.9, 0, 0, 6.283); g.fill();
+
+    // partikel ajaib
+    sparkles.forEach(function (sp, i) {
+      var ang = t * sp.sp + sp.a;
+      var x = fx + Math.cos(ang) * sp.r * 0.4;
+      var yy = y - 28 + Math.sin(ang * 1.3) * sp.r * 0.3;
+      var a = 0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 3 + sp.ph + i));
+      g.fillStyle = 'rgba(255,220,180,' + a + ')';
+      g.beginPath(); g.arc(x, yy, 1, 0, 6.283); g.fill();
+    });
   }
 
   function drawFireflies(t) {
@@ -789,7 +877,7 @@
     if (dlg.classList.contains('open') || finaleEl.classList.contains('open')) return;
     if (nearPrompt(guide.x, guide.y)) {
       var x = guide.x - camX, y = guide.y - camY - 40;
-      var w = 200;
+      var w = 210;
       g.fillStyle = 'rgba(16,20,40,0.9)';
       roundedRect(x - w / 2, y - 12, w, 24, 12); g.fill();
       g.fillStyle = '#ffd9a0';
@@ -804,9 +892,10 @@
     if (nearPrompt(guide.x, guide.y)) {
       crackle();
       showDialog([
-        { name: 'MAXODUS', text: 'Salam, petualang.\nAku membangun enam mesin untuk Windows.', actions: null },
-        { name: 'MAXODUS', text: 'Dunia ini menyimpan tiap karya dalam MESIN stasiun.\nTelusuri, temukan semuanya, perbaiki masing-masing.', actions: null },
-        { name: 'MAXODUS', text: 'Bila keenam mesin kembali menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
+        { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
+        { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
+        { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
+        { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
           { label: 'MULAI', primary: true, cb: function () { state = 'play'; } },
           { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
         ] }
@@ -829,7 +918,7 @@
     } else {
       showDialog([
         { name: p.name + ' · ' + p.lang, text: p.scene, actions: null },
-        { name: 'MESIN DITEMUKAN', text: 'Kamu menemukan mesin ' + p.name + '.\nPelajari kisahnya untuk menyalakannya.', actions: [
+        { name: 'RIKA', text: 'Mesin ' + p.name + ' mulai berdengung lagi.\nAku perlu membaca kisahnya untuk menyalakan intinya.', actions: [
           { label: 'BACA KISAH', primary: true, cb: function () { openStory(p); } },
           { label: 'NANTI SAJA', cb: function () { hideDialog(); } }
         ] }
@@ -843,8 +932,9 @@
     hideDialog();
     closePanel(storyPanel); closePanel($('panel-quest'));
     finaleText.textContent =
-      'Semua mesin menyala. Laboratorium Maxodus pulih.\n\n' +
-      'Terima kasih sudah berpetualang. Enam proyek ini hidup di GitHub — dan beberapa masih terus tumbuh.\n\n' +
+      'Enam mesin menyala, dan langit terang kembali.\n\n' +
+      'Maxodus tersenyum padamu.\n"Kerja bagus, Rika. Kau memang satu-satunya yang bisa."\n\n' +
+      'Laboratorium pulih. Enam proyek ini hidup di GitHub, dan beberapa masih terus tumbuh.\n\n' +
       '© 2026 Maxodus · Dibangun dengan Canvas2D + Web Audio.';
     finaleActions.innerHTML = '';
     var gh = document.createElement('a');
@@ -928,9 +1018,10 @@
   function beginIntro() {
     state = 'intro';
     showDialog([
-      { name: 'MAXODUS', text: 'Salam, petualang.\nAku membangun enam mesin untuk Windows.', actions: null },
-      { name: 'MAXODUS', text: 'Dunia ini menyimpan tiap karya dalam MESIN stasiun.\nTelusuri, temukan semuanya, perbaiki masing-masing.', actions: null },
-      { name: 'MAXODUS', text: 'Bila keenam mesin kembali menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
+      { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
+      { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
+      { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
+      { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
         { label: 'MULAI', primary: true, cb: function () { state = 'play'; } },
         { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
       ] }
@@ -968,7 +1059,6 @@
     fallback.hidden = false;
   }
 
-  // auto-finale
   var _finaleFired = false;
   (function watch() {
     if (!_finaleFired && completed === projects.length && state !== 'boot') {
