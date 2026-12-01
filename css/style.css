@@ -246,6 +246,12 @@ img { display: block; max-width: 100%; }
 .site-footer { border-top: 1px solid var(--border); padding: 30px 0; margin-top: 40px; backdrop-filter: blur(10px); background: rgba(255,255,255,.3); }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; color: var(--ink-soft); font-size: .92rem; }
 .footer-inner a:hover { color: var(--accent); }
+.ver-pill {
+  display: inline-block; margin-left: 8px;
+  font-family: var(--font-display); font-weight: 700; font-size: .72rem;
+  color: #fff; background: var(--accent);
+  border-radius: 999px; padding: 2px 9px;
+}
 
 /* ---------- Responsif ---------- */
 @media (max-width: 860px) {
