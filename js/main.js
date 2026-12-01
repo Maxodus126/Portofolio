@@ -218,6 +218,32 @@
     n.connect(g); g.connect(audio.sfx);
     n.start(t0);
   }
+  function tone(f0, f1, dur, type, vol, delay) {
+    if (!audio.ctx || !audio.sfx) return;
+    var t0 = audio.ctx.currentTime + (delay || 0);
+    var o = audio.ctx.createOscillator();
+    var gg = audio.ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    gg.gain.setValueAtTime(0.0001, t0);
+    gg.gain.linearRampToValueAtTime(vol || 0.2, t0 + 0.015);
+    gg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gg); gg.connect(audio.sfx);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function stepSfx() { tone(160, 90, 0.07, 'triangle', 0.1); }
+  function jumpSfx() { tone(180, 540, 0.18, 'square', 0.07); }
+  function landSfx() { tone(140, 58, 0.12, 'triangle', 0.13); }
+  function chime() { [660, 880, 1100].forEach(function (f, i) { tone(f, f, 0.4, 'sine', 0.14, i * 0.09); }); }
+  // burung ambient
+  setInterval(function () {
+    if (audio.running && Math.random() < 0.5) {
+      tone(2200 + Math.random() * 600, 1900, 0.09, 'sine', 0.045);
+      setTimeout(function () { tone(2400, 2000, 0.08, 'sine', 0.04); }, 120);
+    }
+  }, 7000);
+
   function initAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -334,7 +360,7 @@
 
   // ---- Kartu proyek ----
   function markDone(p) {
-    if (!done[p.id]) { done[p.id] = true; saveProgress(); thud(); }
+    if (!done[p.id]) { done[p.id] = true; saveProgress(); chime(); }
     updateQuestUI();
   }
   function showProjectCard(p) {
@@ -361,6 +387,26 @@
     if (open) closePanel($('panel-quest'));
     else { updateQuestUI(); openPanel($('panel-quest')); }
     btnQuest.setAttribute('aria-expanded', String(!open));
+  });
+
+  var panelSite = $('panel-site'), siteList = $('site-list'), btnSite = $('btn-site');
+  if (siteList) {
+    projects.forEach(function (p) {
+      var a = document.createElement('a');
+      a.className = 'site-item';
+      a.href = p.site; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML =
+        '<span class="site-name">' + p.name + '</span>' +
+        '<span class="site-lang">' + p.lang + '</span>' +
+        '<span class="site-open">Buka ↗</span>';
+      siteList.appendChild(a);
+    });
+  }
+  if (btnSite) btnSite.addEventListener('click', function () {
+    var open = panelSite.classList.contains('open');
+    if (open) closePanel(panelSite);
+    else { closePanel($('panel-quest')); closePanel(storyPanel); openPanel(panelSite); }
+    btnSite.setAttribute('aria-expanded', String(!open));
   });
   document.querySelectorAll('[data-close]').forEach(function (b) {
     b.addEventListener('click', function () { closePanel($(b.dataset.close)); });
@@ -456,6 +502,7 @@
   var treeTrunkMat = new THREE.MeshLambertMaterial({ color: 0x7a4a2a });
   var treeCanopyMats = [new THREE.MeshLambertMaterial({ color: 0x6aa84f }), new THREE.MeshLambertMaterial({ color: 0x5c9440 }), new THREE.MeshLambertMaterial({ color: 0x4f8436 })];
   var treeObstacles = [];
+  var treeCanopies = [];
   for (var i = 0; i < 46; i++) {
     var a = rnd() * Math.PI * 2;
     var r = 10 + rnd() * (W - 12);
@@ -473,6 +520,7 @@
     tree.add(canopy);
     tree.position.set(x, 0, z);
     scene.add(tree);
+    treeCanopies.push({ m: canopy, ph: rnd() * 6.28, base: s });
   }
 
   // awan kotak
@@ -669,7 +717,7 @@
     return {
       group: g, leftLeg: leftLeg, rightLeg: rightLeg, leftArm: leftArm, rightArm: rightArm,
       skirt: { position: { y: 1.15 }, rotation: { z: 0 } },
-      head: head, leftEye: leftEye, rightEye: rightEye, fringe: fringe
+      head: head, body: body, leftEye: leftEye, rightEye: rightEye, fringe: fringe
     };
   }
 
@@ -819,6 +867,7 @@
   var phase = 0;
   var heading = 0;
   var blinkTimer = 0;
+  var lastStepNow = 0;
 
   function updateObjective() {
     var ai = activeIndex();
@@ -914,12 +963,14 @@
     }
 
     // lompat (Space)
-    if (keys['space'] && playerHeight <= 0.001 && state === 'play') { vy = 6.2; }
+    if (keys['space'] && playerHeight <= 0.001 && state === 'play') { vy = 6.2; jumpSfx(); }
+    var wasAir = playerHeight > 0.001 || vy > 0;
     if (playerHeight > 0 || vy > 0) {
       vy -= 16 * dt;
       playerHeight += vy * dt;
       if (playerHeight < 0) { playerHeight = 0; vy = 0; }
     }
+    if (wasAir && playerHeight <= 0.001) landSfx();
 
     rika.group.position.set(playerPos.x, 0, playerPos.z);
 
@@ -933,6 +984,22 @@
     rika.skirt.rotation.z = swing * 0.12;
     rika.skirt.position.y = 1.15 + hop;
     rika.fringe.position.y = 1.9 + hop * 0.4;
+
+    // langkah + nafas
+    if (moving && playerHeight <= 0.001) {
+      var stepNow = Math.floor(phase / Math.PI);
+      if (stepNow !== lastStepNow) { lastStepNow = stepNow; stepSfx(); }
+    }
+    var breathe = moving ? 1 + hop * 0.6 : 1 + Math.sin(t * 3) * 0.03;
+    rika.body.scale.set(1, breathe, 1);
+
+    // ayunan pohon
+    for (var tc = 0; tc < treeCanopies.length; tc++) {
+      var cn = treeCanopies[tc];
+      cn.m.rotation.z = Math.sin(t * 0.7 + cn.ph) * 0.03;
+      cn.m.rotation.x = Math.sin(t * 0.5 + cn.ph) * 0.015;
+    }
+
     blinkTimer += dt;
     var blink = Math.sin(blinkTimer * 0.7) > 0.99;
     rika.leftEye.scale.y = blink ? 0.1 : 1;
