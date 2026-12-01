@@ -3,6 +3,8 @@
    ============================================================ */
 (function () {
   'use strict';
+
+  // DOM Elements
   const loader = document.getElementById('loader');
   const loaderDots = document.getElementById('loader-dots');
   const worldEl = document.getElementById('world');
@@ -72,7 +74,7 @@
 
   const stations3d = [];
 
-  stations.forEach((s, i) => {
+  stations.forEach(function (s, i) {
     const geom = new THREE.BoxGeometry(0.3, 0.3, 0.3);
     const mat = new THREE.MeshStandardMaterial({
       map: stationTextures[s.id],
@@ -95,10 +97,9 @@
   const clock = new THREE.Clock();
   function animate() {
     const t = clock.getElapsedTime();
-
     scene.rotation.y = t * 0.0005;
 
-    stations3d.forEach(mesh => {
+    stations3d.forEach(function (mesh) {
       mesh.position.y = 0.25 + Math.sin(t * 0.8 + mesh.userData.offset) * 0.1;
       mesh.rotation.y = t * 0.2;
       mesh.rotation.x = Math.sin(t * 0.7 + mesh.userData.offset) * 0.1;
@@ -131,8 +132,8 @@
   // Generate menu
   function generateMenu() {
     menuList.innerHTML = '';
-    stations.forEach((s, i) => {
-      const item = document.createElement('div');
+    stations.forEach(function (s, i) {
+      var item = document.createElement('div');
       item.className = 'menu-item';
       item.innerHTML = `
         <div class="idx">#${i + 1}</div>
@@ -140,7 +141,7 @@
         <div class="nm">${s.name}</div>
         <div class="meta"><div class="lg">${s.lang}</div><div class="arrow">▸</div></div>
       `;
-      item.addEventListener('click', () => showStory(s));
+      item.addEventListener('click', function () { showStory(s); });
       menuList.appendChild(item);
     });
   }
@@ -168,7 +169,7 @@
 
   // Click detection
   const raycaster = new THREE.Raycaster();
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', function (e) {
     const rect = renderer.domElement.getBoundingClientRect();
     raycaster.setFromElement(rect);
     raycaster.setMouse(
@@ -180,10 +181,10 @@
     if (hits.length > 0) {
       showStory(hits[0].object.userData);
     }
-  };
+  });
 
   // Responsive
-  window.addEventListener('resize', () => {
+  window.addEventListener('resize', function () {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
