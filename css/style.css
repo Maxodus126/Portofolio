@@ -48,7 +48,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Blob cair (latar) ---------- */
 .blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.blobs i { position: absolute; border-radius: 50%; filter: blur(72px); opacity: .5; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(72px); opacity: .72; }
 .blobs i:nth-child(1) {
   width: 520px; height: 520px; top: -140px; right: -80px;
   background: radial-gradient(circle at 35% 35%, #7cc8d0, transparent 62%);
@@ -195,6 +195,26 @@ img { display: block; max-width: 100%; }
   grid-column: span 2;
   flex-direction: row; align-items: center;
   background: linear-gradient(135deg, var(--glass-strong), var(--card-bg));
+}
+/* lapisan kaca: sheen mengambang + bezel + specular */
+.card, .about-glass, .contact-card { position: relative; overflow: hidden; }
+.card::before, .about-glass::before, .contact-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.06) 28%, transparent 48%);
+}
+.card::after, .about-glass::after, .contact-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.35),
+    inset 0 1px 0 rgba(0,0,0,.05),
+    inset 0 -1px 0 rgba(0,0,0,.05);
+}
+.card::before { z-index: 1; background-size: 250% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sheen { from { background-position: 0% 0; } to { background-position: -250% 0; } }
+  .card:hover::before, .about-glass:hover::before, .contact-card:hover::before {
+    animation: sheen 1s ease;
+  }
 }
 .card.featured img { width: 72px; height: 72px; }
 .card-body { display: flex; flex-direction: column; gap: 8px; flex: 1; }
