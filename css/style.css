@@ -399,6 +399,17 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .fallback-card strong { font-family: var(--head); font-size: 15px; }
 .fallback-card p { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .fallback-card a { font-family: var(--head); font-weight: 700; font-size: 12px; color: var(--accent); }
+.fallback-note { color: var(--muted); font-size: 14px; margin-bottom: 20px; text-align: center; }
+.fallback-list { display: grid; gap: 10px; max-width: 620px; margin: 0 auto; }
+.fallback-list a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-family: var(--head); font-weight: 800; font-size: 15px;
+  transition: border-color .15s, transform .15s;
+}
+.fallback-list a:hover { border-color: rgba(255,184,77,.5); transform: translateX(2px); }
+.fallback-list .g { color: var(--accent); font-size: 13px; }
 
 /* ---------- Responsif ---------- */
 @media (max-width: 640px) {

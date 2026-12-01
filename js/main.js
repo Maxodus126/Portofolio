@@ -414,11 +414,20 @@
 
   // ---- 3D scene ----
   var W = 40;
-  if (!stage || !window.THREE) {
+  // sembunyikan loader sejak awal (jangan pernah gantung)
+  loader.classList.add('done');
+  loaderPct.textContent = '100%';
+  var gotoFallback = function () {
     fallback.hidden = false;
     loader.classList.add('done');
-    return;
-  }
+    try {
+      if (typeof renderer !== 'undefined' && renderer && renderer.domElement && renderer.domElement.parentNode) {
+        renderer.domElement.parentNode.removeChild(renderer.domElement);
+      }
+    } catch (e) {}
+  };
+  window.addEventListener('error', function () { gotoFallback(); });
+  if (!stage || !window.THREE) { gotoFallback(); return; }
 
   var renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1072,20 +1081,6 @@
   }
 
   // ---- Init ----
-  var fallbackGrid = $('fallback-grid');
-  if (fallbackGrid) {
-    projects.forEach(function (p) {
-      var card = document.createElement('div');
-      card.className = 'fallback-card';
-      card.innerHTML =
-        '<div class="fallback-logo"><img src="' + logoUrl(p) + '" alt="Logo ' + p.name + '"></div>' +
-        '<strong>' + p.name + '</strong>' +
-        '<p>' + p.desc + '</p>' +
-        '<a href="' + p.site + '" target="_blank" rel="noopener">Buka Website</a>';
-      fallbackGrid.appendChild(card);
-    });
-  }
-
   updateQuestUI();
   loaderPct.textContent = '100%';
   loader.classList.add('done');

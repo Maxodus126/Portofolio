@@ -13,7 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
+  <noscript>
+    <style>#loader{display:none!important}.fallback{display:block!important}</style>
+  </noscript>
 </head>
 <body>
   <!-- 3D world -->
@@ -29,7 +32,7 @@
   </div>
 
   <header id="hud">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>MAXODUS<span id="ver" class="ver">v17</span></div>
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>MAXODUS<span id="ver" class="ver">v18</span></div>
     <div class="hud-actions">
       <span id="quest-count" class="chip quest-chip" role="status" aria-label="Progress quest">0/6</span>
       <button id="btn-quest" class="chip" type="button" aria-expanded="false" aria-controls="panel-quest">QUEST</button>
@@ -141,10 +144,18 @@
     <div class="finale-actions" id="finale-actions"></div>
   </div>
 
-  <!-- Fallback untuk browser tanpa canvas -->
+  <!-- Fallback untuk browser tanpa canvas/JS -->
   <section id="fallback" class="fallback" hidden>
     <h2>Stasiun Proyek</h2>
-    <div class="fallback-grid" id="fallback-grid"></div>
+    <p class="fallback-note">World 3D belum bisa dimuat. Akses proyek di bawah:</p>
+    <div class="fallback-list">
+      <a href="https://maxodus126.github.io/WinMac/" target="_blank" rel="noopener"><span>WIN MAC</span><span class="g">Buka ↗</span></a>
+      <a href="https://maxodus126.github.io/AllSense-Control/" target="_blank" rel="noopener"><span>AllSense Control</span><span class="g">Buka ↗</span></a>
+      <a href="https://maxodus126.github.io/9router-controller/" target="_blank" rel="noopener"><span>9Router Controller Pro</span><span class="g">Buka ↗</span></a>
+      <a href="https://maxodus126.github.io/Spotifast/" target="_blank" rel="noopener"><span>Spotifast</span><span class="g">Buka ↗</span></a>
+      <a href="https://maxodus126.github.io/Taskbar-Glass/" target="_blank" rel="noopener"><span>Taskbar Glass</span><span class="g">Buka ↗</span></a>
+      <a href="https://maxodus126.github.io/Lyra-Music/" target="_blank" rel="noopener"><span>Lyra</span><span class="g">Buka ↗</span></a>
+    </div>
   </section>
 
   <script src="js/vendor/three.min.js"></script>
