@@ -284,8 +284,9 @@
     ensureAudio();
     var simple = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key];
     if (simple || /^[wasd]$/.test(e.key)) keys[simple || e.key] = true;
+    if (e.key === ' ') { keys['space'] = true; e.preventDefault(); }
     var k = e.key.toLowerCase();
-    if (k === 'e' || k === 'enter' || k === ' ') {
+    if (k === 'e' || k === 'enter') {
       if (dlg.classList.contains('open')) dlgAdvance();
       else if (projCard.classList.contains('visible')) hideProjectCard();
       else if (state === 'play') tryInteract();
@@ -300,6 +301,7 @@
   window.addEventListener('keyup', function (e) {
     var simple = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key];
     if (simple || /^[wasd]$/.test(e.key)) keys[simple || e.key] = false;
+    if (e.key === ' ') keys['space'] = false;
   });
   window.addEventListener('pointerdown', ensureAudio);
 
@@ -383,6 +385,9 @@
 
   var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
   camera.position.set(0, 8, 13);
+
+  var ptr = { down: false, sx: 0, sy: 0, camYaw: 0, camPitch: 0.28, moved: false };
+  var playerHeight = 0, vy = 0;
 
   window.addEventListener('resize', function () {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -544,6 +549,25 @@
     relicLights.push(pl);
   });
 
+  // nama-tag
+  function makeLabel(text) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    var g2 = c.getContext('2d');
+    g2.font = '700 30px "Baloo 2", sans-serif';
+    g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.strokeStyle = 'rgba(0,0,0,0.75)'; g2.lineWidth = 8; g2.lineJoin = 'round';
+    g2.strokeText(text, 128, 32);
+    g2.fillStyle = '#ffffff'; g2.fillText(text, 128, 32);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(4.4, 1.1, 1);
+    return sp;
+  }
+  relicMeshes.forEach(function (rm) {
+    var tag = makeLabel(rm.def.p.name);
+    tag.position.y = 5.1;
+    rm.group.add(tag);
+  });
+
   // ---- Gerbang Ruang Kendali (pusat) ----
   var gateGroup = new THREE.Group();
   var gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffd26a, transparent: true, opacity: 0.6 }));
@@ -634,12 +658,34 @@
   var playerPos = new THREE.Vector3(0, 0, 1.5);
   rika.group.position.copy(playerPos);
 
-  // ---- Raycast jalan ----
+  // ring target aktif di tanah
+  var activeRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1.15, 40),
+    new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+  );
+  activeRing.rotation.x = -Math.PI / 2;
+  activeRing.position.y = 0.06;
+  activeRing.visible = false;
+  scene.add(activeRing);
+
+  // bayangan semua mesh
+  scene.traverse(function (o) {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 60;
+
+  // ---- Raycast jalan + orbit ----
   var walkTarget = null;
   var raycaster = new THREE.Raycaster();
   var pointerNDC = new THREE.Vector2();
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function onStagePointerDown(e) {
     if (state !== 'play') return;
+    ptr.down = true;
+    ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.moved = false;
     var rect = renderer.domElement.getBoundingClientRect();
     pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -650,8 +696,23 @@
       walkTarget = new THREE.Vector3(pt.x, 0, pt.z);
     }
   }
+  window.addEventListener('pointermove', function (e) {
+    if (!ptr.down) return;
+    var dx = e.clientX - ptr.sx, dy = e.clientY - ptr.sy;
+    ptr.sx = e.clientX; ptr.sy = e.clientY;
+    if (ptr.moved || Math.abs(dx) + Math.abs(dy) > 6) ptr.moved = true;
+    if (ptr.moved && state === 'play') {
+      ptr.camYaw -= dx * 0.006;
+      ptr.camPitch = clamp(ptr.camPitch - dy * 0.005, 0.12, 1.25);
+    }
+  });
+  window.addEventListener('pointerup', function () {
+    if (ptr.moved) walkTarget = null;
+    ptr.down = false;
+  });
   renderer.domElement.addEventListener('pointerdown', onStagePointerDown);
   renderer.domElement.addEventListener('pointerdown', ensureAudio);
+  renderer.domElement.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // ---- Jarak ----
   function dist2(x1, z1, x2, z2) { return Math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2)); }
@@ -811,6 +872,15 @@
     } else {
       phase = 0;
     }
+
+    // lompat (Space)
+    if (keys['space'] && playerHeight <= 0.001 && state === 'play') { vy = 6.2; }
+    if (playerHeight > 0 || vy > 0) {
+      vy -= 16 * dt;
+      playerHeight += vy * dt;
+      if (playerHeight < 0) { playerHeight = 0; vy = 0; }
+    }
+
     rika.group.position.set(playerPos.x, 0, playerPos.z);
 
     var swing = moving ? Math.sin(phase) * 0.9 : Math.sin(t * 2) * 0.12;
@@ -819,7 +889,7 @@
     rika.leftArm.rotation.x = -swing * 1.2;
     rika.rightArm.rotation.x = swing * 1.2;
     var hop = moving ? Math.abs(Math.sin(phase)) * 0.12 : Math.sin(t * 2.2) * 0.04;
-    rika.group.position.y = hop;
+    rika.group.position.y = playerHeight + hop;
     rika.skirt.rotation.z = swing * 0.12;
     rika.skirt.position.y = 1.15 + hop;
     rika.fringe.position.y = 1.9 + hop * 0.4;
@@ -854,9 +924,24 @@
     gateGlow.material.opacity = gateOpen ? 0.14 : 0.05;
     gateLight.intensity = gateOpen ? 2.2 : 0.5;
 
-    var targetCam = new THREE.Vector3(playerPos.x, 5.2, playerPos.z + 6.5);
-    camera.position.lerp(targetCam, 1 - Math.exp(-3 * dt));
-    camera.lookAt(playerPos.x, 1.6, playerPos.z);
+    var camDist = 8.4;
+    var camX = Math.sin(ptr.camYaw) * camDist;
+    var camZ = Math.cos(ptr.camYaw) * camDist;
+    var camH = 3.2 + ptr.camPitch * 3.4;
+    var targetCam = new THREE.Vector3(playerPos.x + camX, camH, playerPos.z + camZ);
+    camera.position.lerp(targetCam, 1 - Math.exp(-4 * dt));
+    camera.lookAt(playerPos.x, 1.25 + playerHeight, playerPos.z);
+
+    var aiN = activeIndex();
+    if (aiN >= 0 && state === 'play' && !dlg.classList.contains('open') && !projCard.classList.contains('visible')) {
+      var spt = RELIC_SPOTS[aiN];
+      activeRing.position.x = spt.x; activeRing.position.z = spt.z;
+      var pulse = 1 + Math.sin(t * 3) * 0.12;
+      activeRing.scale.set(pulse, pulse, 1);
+      activeRing.visible = true;
+    } else {
+      activeRing.visible = false;
+    }
 
     updateObjective();
     updatePrompt();
