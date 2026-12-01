@@ -197,6 +197,20 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .dlg-text { font-size: 15px; line-height: 1.65; min-height: 46px; white-space: pre-wrap; }
 .dlg-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 
+/* ---------- Story panel ---------- */
+.proj-box { position: relative; }
+.story { display: flex; flex-direction: column; gap: 14px; }
+.story-hero { height: 110px; display: grid; place-items: center; background: #0f1322; border: 3px solid #2b3147; }
+.story-hero img { width: 66px; height: 66px; object-fit: contain; }
+.story-desc { color: var(--muted); line-height: 1.7; font-size: 14.5px; }
+.story-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.story-tags span { font-family: var(--pixel); font-size: 8px; padding: 6px 10px; background: #191d2e; border: 2px solid #2b3147; color: var(--muted); }
+.story-h3 { font-family: var(--pixel); font-size: 10px; color: var(--green); }
+.story-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.story-list li { color: var(--muted); font-size: 14px; display: flex; gap: 8px; }
+.story-list li::before { content: "▹"; color: var(--amber); }
+.story-site { justify-content: center; }
+
 /* ---------- Finale ---------- */
 .finale {
   position: fixed; inset: 0; z-index: 50;

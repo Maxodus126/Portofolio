@@ -506,9 +506,9 @@
       ctx.font = '10px monospace'; ctx.textAlign = 'center';
       ctx.fillText(pk.p.id.slice(0, 2).toUpperCase(), x, groundY - 90);
     }
-    // nama
+    // nama (kecilkan jika panjang)
     ctx.fillStyle = '#241708';
-    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.font = (pk.p.name.length > 9 ? '7px' : '9px') + ' "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(pk.p.name, x, groundY - 78);
     // penanda selesai / aktif
@@ -569,11 +569,36 @@
     ctx.fillRect(x + 2, GROUND_Y + 1, 9, 2);
     drawSprite(frame, x | 0, GROUND_Y - 14 - bounce, hero.dir);
   }
+  function drawGuide(t) {
+    var x = 60 - camX;
+    var bob = Math.sin(t * 2) * 3;
+    ctx.fillStyle = 'rgba(255,210,106,' + (0.15 + 0.06 * Math.sin(t * 3)) + ')';
+    ctx.beginPath(); ctx.arc(x, GROUND_Y - 44 + bob, 24, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffcf9a';
+    ctx.fillRect(x - 8, GROUND_Y - 48 + bob, 16, 16);
+    ctx.fillStyle = '#3a2a1c';
+    ctx.fillRect(x - 5, GROUND_Y - 44 + bob, 3, 3);
+    ctx.fillRect(x + 2, GROUND_Y - 44 + bob, 3, 3);
+    ctx.fillStyle = '#8b4a2b';
+    ctx.fillRect(x - 4, GROUND_Y - 40 + bob, 8, 2);
+  }
   function drawHint(t) {
     ctx.font = '8px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,210,106,' + (0.5 + 0.4 * Math.sin(t * 2)) + ')';
-    ctx.fillText('E = PERIKSA', 320, 340);
+    ctx.fillText('A / D = JALAN · E = PERIKSA', 320, 22);
+  }
+  function updateActionBtn() {
+    if (!actionBtn) return;
+    var show = false, label = 'E';
+    var ai = activeIndex();
+    if (state === 'play' && !projCard.classList.contains('visible') && !dlg.classList.contains('open')) {
+      if (ai >= 0 && Math.abs(hero.x - planks[ai].x) < 60) { show = true; label = 'PERIKSA'; }
+      else if (allDone() && Math.abs(hero.x - GATE_X) < 60) { show = true; label = 'BUKA'; }
+      else if (Math.abs(hero.x - 60) < 60) { show = true; label = 'BICARA'; }
+    }
+    if (show) { actionBtn.textContent = label; actionBtn.classList.add('visible'); actionBtn.hidden = false; }
+    else { actionBtn.classList.remove('visible'); }
   }
 
   // ---- Interaction ----
@@ -663,7 +688,9 @@
       ctx.fillRect((x) | 0, y | 0, 2, 2);
     });
     drawHero(t);
+    drawGuide(t);
     drawHint(t);
+    updateActionBtn();
 
     requestAnimationFrame(frame);
   }
