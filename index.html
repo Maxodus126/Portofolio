@@ -3,139 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Maxodus: portofolio software Windows: Taskbar Glass, WIN MAC dock, AllSense Control, 9Router Controller Pro, Spotifast, dan Lyra." />
+  <meta name="description" content="Maxodus: portofolio software Windows desktop — WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, dan Lyra." />
   <meta name="author" content="Maxodus" />
-  <meta name="theme-color" content="#0b0d11" />
-  <title>Maxodus | Portofolio</title>
+  <meta name="theme-color" content="#050508" />
+  <title>Maxodus | Portofolio Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Lewati ke konten</a>
+  <canvas id="world" aria-hidden="true"></canvas>
 
-  <div class="scroll-progress" id="scrollbar" aria-hidden="true"></div>
+  <div id="ui">
+    <header id="header">
+      <div class="logo" aria-label="Maxodus, ke beranda">MAXODUS</div>
+      <button id="btn-menu" class="btn ghost" aria-label="Buka menu proyek">MENU</button>
+      <a href="https://github.com/Maxodus126" target="_blank" rel="noopener" class="btn outline" aria-label="GitHub profile">GITHUB</a>
+    </header>
 
-  <header class="nav">
-    <div class="nav-inner">
-      <a href="#home" class="logo" aria-label="Maxodus, ke beranda">
-        <span class="logo-mark" aria-hidden="true">&lt;/&gt;</span>
-        <span>Maxodus</span>
-      </a>
-      <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#home">Beranda</a>
-        <a href="#tentang">Tentang</a>
-        <a href="#proyek">Proyek</a>
-        <a href="#kontak">Kontak</a>
-      </nav>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-mobile" aria-label="Buka menu navigasi">
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-      </button>
+    <main id="hero">
+      <h1 id="hero-title">Portofolio <span class="glitch" data-text="Software">Software</span></h1>
+      <p class="sub">Klik stasiun di dunia 3D di bawah untuk buka cerita tiap proyek.</p>
+      <div class="hint">Gerakkan mouse untuk lihat sekeliling &nbsp;•&nbsp; Klik stasiun yang bersinar</div>
+    </main>
+
+    <!-- Menu panel -->
+    <div id="panel-menu" class="panel panel-left" aria-hidden="true">
+      <div class="panel-head">
+        <div class="panel-title">Stasiun Proyek</div>
+        <button id="btn-close-menu" class="btn-close">✕</button>
+      </div>
+      <div class="panel-body" id="menu-list"></div>
+      <div class="panel-foot">Enam aplikasi desktop Windows — masing-masing punya website sendiri.</div>
     </div>
-    <nav class="nav-mobile" id="nav-mobile" aria-label="Navigasi seluler">
-      <a href="#home">Beranda</a>
-      <a href="#tentang">Tentang</a>
-      <a href="#proyek">Proyek</a>
-      <a href="#kontak">Kontak</a>
-    </nav>
-  </header>
 
-  <main id="main">
-    <section class="hero" id="home">
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <span class="eyebrow" data-anim style="--d:.05s">Software untuk Windows &amp; Android</span>
-          <h1 class="hero-title" data-anim style="--d:.16s">Enam aplikasi yang <span class="hl">dipakai tiap hari</span>.</h1>
-          <p class="hero-sub" data-anim style="--d:.3s">Dock, panel kendali daya, manager proses, marketplace Spotify, pemutar musik, dan dock liquid-glass. Semuanya bisa dicoba langsung lewat website masing-masing.</p>
-          <div class="hero-actions" data-anim style="--d:.44s">
-            <a href="#proyek" class="btn btn-primary">Lihat Project</a>
-            <a href="https://github.com/Maxodus126" target="_blank" rel="noopener" class="btn btn-ghost">GitHub Profile</a>
-          </div>
-        </div>
+    <!-- Story panel -->
+    <div id="panel-story" class="panel panel-right" aria-hidden="true">
+      <div class="panel-head">
+        <div class="panel-title" id="story-name">Proyek</div>
+        <button id="btn-close-story" class="btn-close">✕</button>
       </div>
-
-      <div class="container">
-        <nav class="dock" data-anim style="--rv-y:30px;--d:.72s" aria-label="Pintasan project">
-          <button type="button" class="dock-item" data-target="p-winmac" aria-label="Lompat ke project WIN MAC">
-            <img src="assets/img/dock-winmac.png" width="128" height="128" alt="" />
-            <span class="dock-label">WIN MAC</span>
-          </button>
-          <button type="button" class="dock-item" data-target="p-allsense" aria-label="Lompat ke project AllSense Control">
-            <img src="assets/img/dock-allsense.png" width="128" height="128" alt="" />
-            <span class="dock-label">AllSense</span>
-          </button>
-          <button type="button" class="dock-item" data-target="p-9router" aria-label="Lompat ke project 9Router Controller Pro">
-            <img src="assets/img/dock-9router.png" width="128" height="128" alt="" />
-            <span class="dock-label">9Router</span>
-          </button>
-          <button type="button" class="dock-item" data-target="p-spotifast" aria-label="Lompat ke project Spotifast">
-            <img src="assets/img/dock-spotifast.png" width="128" height="128" alt="" />
-            <span class="dock-label">Spotifast</span>
-          </button>
-          <button type="button" class="dock-item" data-target="p-taskbar" aria-label="Lompat ke project Taskbar Glass">
-            <img src="assets/img/taskbarglass-dock.png" width="128" height="128" alt="" />
-            <span class="dock-label">Taskbar Glass</span>
-          </button>
-          <button type="button" class="dock-item" data-target="p-lyra" aria-label="Lompat ke project Lyra">
-            <img src="assets/img/logo-lyra.png" width="128" height="128" alt="" />
-            <span class="dock-label">Lyra</span>
-          </button>
-        </nav>
-      </div>
-    </section>
-
-    <section class="section" id="tentang">
-      <div class="container about">
-        <div class="about-lead" data-reveal>
-          <h2 class="section-title">Dibangun karena tool bawaan Windows kurang pas.</h2>
-          <p class="about-body">Saya membuat aplikasi desktop kecil yang menyelesaikan satu masalah dengan rapi: mengubah taskbar, mengatur daya laptop, mengelola proses, atau memasang tema Spotify. Setiap project ditulis dengan bahasa yang paling cocok untuk pekerjaannya.</p>
-          <a href="#proyek" class="link-arrow">Lihat kelima project</a>
-        </div>
-        <ul class="about-facts" data-reveal>
-          <li><span class="fact-k">Bahasa</span><span class="fact-v">Rust, C#, Python, TypeScript</span></li>
-          <li><span class="fact-k">Platform</span><span class="fact-v">Windows 10 dan 11</span></li>
-          <li><span class="fact-k">Distribusi</span><span class="fact-v">Installer dan situs produk</span></li>
-          <li><span class="fact-k">Lisensi</span><span class="fact-v">Source terbuka di GitHub</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section section-dark" id="proyek">
-      <div class="container">
-        <div class="proj-head" data-reveal>
-          <h2 class="section-title">Project</h2>
-          <p class="section-sub">Enam aplikasi, masing-masing dengan website sendiri.</p>
-        </div>
-        <div class="project-grid" id="featured-grid"></div>
-      </div>
-    </section>
-
-    <section class="section" id="kontak">
-      <div class="container contact-inner">
-        <h2 class="section-title" data-reveal>Source code dan rilis ada di GitHub.</h2>
-        <p class="section-sub" data-reveal>Buka profil untuk melihat seluruh repository, commit, dan release.</p>
-        <div class="contact-actions" data-reveal>
-          <a href="https://github.com/Maxodus126" target="_blank" rel="noopener" class="btn btn-primary">Buka GitHub Profile</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>© <span id="year"></span> Maxodus</p>
-      <div class="footer-links">
-        <a href="#home">Ke atas</a>
-        <a href="https://github.com/Maxodus126" target="_blank" rel="noopener">GitHub</a>
+      <div class="panel-body" id="story-body"></div>
+      <div class="panel-foot">
+        <a id="story-site" class="btn primary" target="_blank">Buka Website →</a>
       </div>
     </div>
-  </footer>
 
-  <script src="js/main.js" defer></script>
+    <div id="loader" class="loader">MEMUAT DUNIA<span id="loader-dots">...</span></div>
+  </div>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
