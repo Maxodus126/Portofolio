@@ -16,15 +16,18 @@
   const storyBody = document.getElementById('story-body');
   const storySite = document.getElementById('story-site');
 
-  // Loader animation
-  const loaderInterval = setInterval(() => {
-    loaderDots.textContent = '...' + (parseInt(loaderDots.textContent) || 0) + ' ';
-  }, 1500);
+  // Stations data
+  const stations = [
+    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', desc: 'Dock ala macOS dengan refraksi wallpaper live, tanpa Windhawk.', site: 'https://maxodus126.github.io/WinMac/', img: 'assets/img/winmac.png', tags: ['Desktop', 'Rust', 'Windows'] },
+    { id: 'allsense', name: 'AllSense Control', lang: 'C#', desc: 'Panel kendali daya laptop: kecerahan, volume, power mode, hotkey global.', site: 'https://maxodus126.github.io/AllSense-Control/', img: 'assets/img/logo-allsense.png', tags: ['Utilitas', '.NET', 'Windows'] },
+    { id: '9router', name: '9Router Controller Pro', lang: 'Python', desc: 'GUI manager 9router: start/stop sekali klik, monitoring RAM real-time.', site: 'https://maxodus126.github.io/9router-controller/', img: 'assets/img/logo-9router.png', tags: ['GUI', 'Python', 'Windows'] },
+    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', desc: 'Marketplace Spotify: theme, extension, snippet langsung dari dalam aplikasi.', site: 'https://maxodus126.github.io/Spotifast/', img: 'assets/img/logo-spotifast.png', tags: ['Spotify', 'Tool', 'Plugin'] },
+    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', desc: 'Dock liquid-glass dengan widget AI, musik, kalender, dan sistem.', site: 'https://maxodus126.github.io/Taskbar-Glass/', img: 'assets/img/logo-taskbar-glass.png', tags: ['Dock', 'Rust', 'Windows'] },
+    { id: 'lyra', name: 'Lyra', lang: 'Rust', desc: 'Pemutar musik offline-first: streaming YouTube, lirik, equalizer, tanpa iklan.', site: 'https://maxodus126.github.io/Lyra-Music/', img: 'assets/img/logo-lyra.png', tags: ['Musik', 'Rust', 'Tauri'] }
+  ];
 
   // Three.js Setup
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050508);
-
   const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -43,51 +46,32 @@
 
   // Floor
   const floorGeom = new THREE.PlaneGeometry(50, 50);
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x111111,
-    side: THREE.DoubleSide,
-    roughness: 0.9,
-    metalness: 0.1
-  });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x111111, side: THREE.DoubleSide, roughness: 0.9, metalness: 0.1 });
   const floor = new THREE.Mesh(floorGeom, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0;
   scene.add(floor);
 
-  // Stations data
-  const stationsData = [
-    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', desc: 'Dock ala macOS dengan refraksi wallpaper live, tanpa Windhawk.', site: 'https://maxodus126.github.io/WinMac/', img: '/assets/img/winmac.png', tags: ['Desktop', 'Rust', 'Windows'] },
-    { id: 'allsense', name: 'AllSense Control', lang: 'C#', desc: 'Panel kendali daya laptop: kecerahan, volume, power mode, hotkey global.', site: 'https://maxodus126.github.io/AllSense-Control/', img: '/assets/img/logo-allsense.png', tags: ['Utilitas', '.NET', 'Windows'] },
-    { id: '9router', name: '9Router Controller Pro', lang: 'Python', desc: 'GUI manager 9router: start/stop sekali klik, monitoring RAM real-time.', site: 'https://maxodus126.github.io/9router-controller/', img: '/assets/img/logo-9router.png', tags: ['GUI', 'Python', 'Windows'] },
-    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', desc: 'Marketplace Spotify: theme, extension, snippet langsung dari dalam aplikasi.', site: 'https://maxodus126.github.io/Spotifast/', img: '/assets/img/logo-spotifast.png', tags: ['Spotify', 'Tool', 'Plugin'] },
-    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', desc: 'Dock liquid-glass dengan widget AI, musik, kalender, dan sistem.', site: 'https://maxodus126.github.io/Taskbar-Glass/', img: '/assets/img/logo-taskbar-glass.png', tags: ['Dock', 'Rust', 'Windows'] },
-    { id: 'lyra', name: 'Lyra', lang: 'Rust', desc: 'Pemutar musik offline-first: streaming YouTube, lirik, equalizer, tanpa iklan.', site: 'https://maxodus126.github.io/Lyra-Music/', img: '/assets/img/logo-lyra.png', tags: ['Musik', 'Rust', 'Tauri'] }
-  ];
-
   const textureLoader = new THREE.TextureLoader();
   const stationTextures = {
-    winmac: textureLoader.load('/assets/img/winmac.png'),
-    allsense: textureLoader.load('/assets/img/logo-allsense.png'),
-    '9router': textureLoader.load('/assets/img/logo-9router.png'),
-    spotifast: textureLoader.load('/assets/img/logo-spotifast.png'),
-    taskbar: textureLoader.load('/assets/img/logo-taskbar-glass.png'),
-    lyra: textureLoader.load('/assets/img/logo-lyra.png')
+    winmac: textureLoader.load('assets/img/winmac.png'),
+    allsense: textureLoader.load('assets/img/logo-allsense.png'),
+    '9router': textureLoader.load('assets/img/logo-9router.png'),
+    spotifast: textureLoader.load('assets/img/logo-spotifast.png'),
+    taskbar: textureLoader.load('assets/img/logo-taskbar-glass.png'),
+    lyra: textureLoader.load('assets/img/logo-lyra.png')
   };
 
   const stations3d = [];
 
-  stationsData.forEach((s, i) => {
+  stations.forEach((s, i) => {
     const geom = new THREE.BoxGeometry(0.3, 0.3, 0.3);
     const mat = new THREE.MeshStandardMaterial({
-      map: stationTextures[s.id],
-      roughness: 0.6,
-      metalness: 0.3,
-      transparent: true,
-      opacity: 0.85
+      map: stationTextures[s.id], roughness: 0.6, metalness: 0.3,
+      transparent: true, opacity: 0.85
     });
     const mesh = new THREE.Mesh(geom, mat);
-
-    const angle = (i / stationsData.length) * Math.PI * 2;
+    const angle = (i / stations.length) * Math.PI * 2;
     const radius = 1.8;
     mesh.position.set(Math.cos(angle) * radius, 0.25, Math.sin(angle) * radius);
     mesh.lookAt(0, 0, 0);
@@ -97,36 +81,27 @@
     mesh.userData.glow = 0;
   });
 
-  // Animation loop
   const clock = new THREE.Clock();
   function animate() {
     const t = clock.getElapsedTime();
-
     scene.rotation.y = t * 0.0005;
-
     stations3d.forEach(mesh => {
       mesh.position.y = 0.25 + Math.sin(t * 0.8 + mesh.userData.offset) * 0.1;
       mesh.rotation.y = t * 0.2;
       mesh.rotation.x = Math.sin(t * 0.7 + mesh.userData.offset) * 0.1;
     });
-
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
   animate();
 
-  // Hide loader when textures loaded
+  // Loader done
   let loaded = 0;
-  const total = stationsData.length;
-  stationsData.forEach(s => {
-    textureLoader.load(s.img, () => {
-      loaded++;
-      if (loaded >= total) {
-        loader.classList.add('done');
-        clearInterval(loaderInterval);
-      }
-    });
-  });
+  const total = stations.length;
+  stations.forEach(s => textureLoader.load(s.img, () => {
+    loaded++;
+    if (loaded >= total) { loader.classList.add('done'); }
+  }));
 
   // UI
   menuBtn.addEventListener('click', () => {
@@ -145,7 +120,7 @@
   // Generate menu
   function generateMenu() {
     menuList.innerHTML = '';
-    stationsData.forEach((s, i) => {
+    stations.forEach((s, i) => {
       const item = document.createElement('div');
       item.className = 'menu-item';
       item.innerHTML = `
@@ -167,24 +142,12 @@
       <div class="story-lang">${s.lang}</div>
       <div class="story-desc">${s.desc}</div>
       <div class="story-tags">${s.tags.map(t => '<span>' + t + '</span>').join('')}</div>
-      <div class="story-section"><h4>Preview</h4><div class="story-shot"><img src="' + s.img + '" alt="' + s.name + ' logo"></div></div>
+      <div class="story-section"><h4>Preview</h4><div class="story-shot"><img src="${s.img}" alt="${s.name} logo"></div></div>
     `;
     storySite.href = s.site;
     closeMenu.click();
   }
   generateMenu();
-
-  // 3D hover effect
-  document.addEventListener('mousemove', function (e) {
-    const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-    const mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-    stations3d.forEach(mesh => {
-      const dist = Math.abs(mouseX - mesh.position.x) + Math.abs(mouseY - mesh.position.y);
-      const glow = 1 - Math.min(1, dist * 0.5);
-      mesh.userData.glow = Math.max(0, glow);
-      mesh.material.emissiveIntensity = glow * 0.5;
-    });
-  });
 
   // Click detection
   const raycaster = new THREE.Raycaster();
