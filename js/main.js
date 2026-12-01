@@ -1,27 +1,18 @@
 /* ============================================================
-   Maxodus Portfolio — Game Style
+   Maxodus Portfolio — Game Style 3D
    Three.js world + HTML UI overlay.
    ============================================================ */
 (function () {
   'use strict';
 
-  // Loader
   const loader = document.getElementById('loader');
-  const loaderDots = document.getElementById('loader-dots');
-  let loaderInterval = setInterval(() => {
-    loaderDots.textContent = '...' + (parseInt(loaderDots.textContent) || 0) + ' ';
-  }, 1500);
-  loader.addEventListener('transitionend', () => {
-    loader.classList.add('done');
-    clearInterval(loaderInterval);
-  });
 
   // UI Elements
-  const menuBtn = document.getElementById('btn-menu');
+  const menuBtn = document.getElementById('menu-btn');
   const closeMenu = document.getElementById('btn-close-menu');
   const closeStory = document.getElementById('btn-close-story');
   const menuList = document.getElementById('menu-list');
-  const storyName = document.getElementById('story-name');
+  const storyTitle = document.getElementById('story-title');
   const storyBody = document.getElementById('story-body');
   const storySite = document.getElementById('story-site');
 
@@ -35,7 +26,7 @@
     { id: 'lyra', name: 'Lyra', lang: 'Rust', desc: 'Pemutar musik offline-first: streaming YouTube, lirik, equalizer, tanpa iklan.', site: 'https://maxodus126.github.io/Lyra-Music/', img: '/assets/img/logo-lyra.png', tags: ['Musik', 'Rust', 'Tauri'] }
   ];
 
-  // Three.js setup
+  // Three.js
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -73,13 +64,11 @@
     scene.add(mesh);
     stations3d.push(mesh);
 
-    // Animation offset per station
     mesh.userData.offset = i * 1.5;
   });
 
   function animate() {
     const t = clock.getElapsedTime();
-    const delta = clock.getDelta();
 
     stations3d.forEach(m => {
       m.position.y = 0.25 + Math.sin(t * 0.8 + m.userData.offset) * 0.12;
@@ -93,89 +82,73 @@
   const clock = new THREE.Clock();
   animate();
 
-  // UI Event Listeners
+  // Hide loader when textures loaded
+  const loadCount = { n: 0, total: stations.length };
+  stations.forEach(s => textureLoader.load(s.img, () => {
+    loadCount.n++;
+    if (loadCount.n >= loadCount.total) {
+      loader.classList.add('done');
+    }
+  }));
+
+  // UI
   menuBtn.addEventListener('click', () => {
     document.getElementById('panel-menu').classList.add('open');
     document.getElementById('panel-menu').setAttribute('aria-hidden', 'false');
   });
-
   closeMenu.addEventListener('click', () => {
     document.getElementById('panel-menu').classList.remove('open');
     document.getElementById('panel-menu').setAttribute('aria-hidden', 'true');
   });
-
   closeStory.addEventListener('click', () => {
     document.getElementById('panel-story').classList.remove('open');
     document.getElementById('panel-story').setAttribute('aria-hidden', 'true');
   });
 
-  // Generate menu items
-  function generateMenu() {
-    menuList.innerHTML = '';
-    stations.forEach((s, i) => {
-      const item = document.createElement('div');
-      item.className = 'menu-item';
-      item.innerHTML = `
-        <div class="idx">#${i + 1}</div>
-        <div class="dot"></div>
-        <div class="nm">${s.name}</div>
-        <div class="meta"><div class="lg">${s.lang}</div><div class="arrow">▸</div></div>
-      `;
-      item.addEventListener('click', () => showStory(s));
-      menuList.appendChild(item);
-    });
-  }
+  // Generate menu
+  stations.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'menu-item';
+    item.innerHTML = `
+      <div class="idx">#${i + 1}</div>
+      <div class="dot"></div>
+      <div class="nm">${s.name}</div>
+      <div class="meta"><div class="lg">${s.lang}</div><div class="arrow">▸</div></div>
+    `;
+    item.addEventListener('click', () => showStory(s));
+    menuList.appendChild(item);
+  });
 
-  // Show story panel
   function showStory(s) {
     document.getElementById('panel-story').classList.add('open');
     document.getElementById('panel-story').setAttribute('aria-hidden', 'false');
-    storyName.textContent = s.name;
+    storyTitle.textContent = s.name;
     storyBody.innerHTML = `
       <div class="story-lang">${s.lang}</div>
       <div class="story-desc">${s.desc}</div>
       <div class="story-tags">${s.tags.map(t => `<span>${t}</span>`).join('')}</div>
-      <div class="story-section">
-        <h4>Preview</h4>
-        <div class="story-shot">
-          <img src="${s.img}" alt="${s.name} logo">
-        </div>
-      </div>
+      <div class="story-section"><h4>Preview</h4><div class="story-shot"><img src="${s.img}" alt="${s.name} logo"></div></div>
     `;
     storySite.href = s.site;
     closeMenu.click();
   }
 
-  // Generate menu
-  generateMenu();
-
-  // 3D hover effect
-  document.addEventListener('mousemove', () => {});
-
-  // Click detection
+  // Click 3D station
   const raycaster = new THREE.Raycaster();
   document.addEventListener('click', (e) => {
     const rect = renderer.domElement.getBoundingClientRect();
-    raycaster.setFromElement(rect);
-    raycaster.setMouse(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    raycaster.setFromCamera(
+      new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1),
+      camera
     );
-
-    const intersects = raycaster.intersectObjects(stations3d, true);
-    if (intersects.length > 0) showStory(intersects[0].object.userData);
+    const hits = raycaster.intersectObjects(stations3d);
+    if (hits.length > 0) showStory(hits[0].object.userData);
   });
 
-  // Responsive
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Loader complete
-  loader.addEventListener('transitionend', () => {
-    loader.classList.add('done');
   });
 
 })();

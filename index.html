@@ -3,57 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Maxodus: portofolio software Windows desktop — WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, dan Lyra." />
+  <meta name="description" content="Maxodus: game-style 3D portfolio for Windows desktop tools">
   <meta name="author" content="Maxodus" />
   <meta name="theme-color" content="#050508" />
-  <title>Maxodus | Portofolio Game</title>
+  <title>Maxodus | 3D Portfolio Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/controls/OrbitControls.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <canvas id="world" aria-hidden="true"></canvas>
+  <div id="app">
+    <div id="loader" class="loader">MEMUAT DUNIA</div>
+    <div id="world" aria-hidden="true"></div>
+    <div id="ui">
+      <header id="header">
+        <div class="logo" aria-label="Maxodus">MAXODUS</div>
+        <button id="menu-btn" class="btn ghost" aria-label="Tampilkan menu">MENU</button>
+        <a href="https://github.com/Maxodus126" target="_blank" class="btn outline" aria-label="GitHub">GITHUB</a>
+      </header>
 
-  <div id="ui">
-    <header id="header">
-      <div class="logo" aria-label="Maxodus, ke beranda">MAXODUS</div>
-      <button id="btn-menu" class="btn ghost" aria-label="Buka menu proyek">MENU</button>
-      <a href="https://github.com/Maxodus126" target="_blank" rel="noopener" class="btn outline" aria-label="GitHub profile">GITHUB</a>
-    </header>
+      <main id="hero">
+        <h1 id="title">Portofolio <span class="glitch" data-text="Software">Software</span></h1>
+        <p class="sub">Klik stasiun di dunia 3D untuk lihat cerita</p>
+        <div class="hint">Gerakkan mouse untuk berputar dunia, klik stasiun yang bersinar</div>
+      </main>
 
-    <main id="hero">
-      <h1 id="hero-title">Portofolio <span class="glitch" data-text="Software">Software</span></h1>
-      <p class="sub">Klik stasiun di dunia 3D di bawah untuk buka cerita tiap proyek.</p>
-      <div class="hint">Gerakkan mouse untuk lihat sekeliling &nbsp;•&nbsp; Klik stasiun yang bersinar</div>
-    </main>
-
-    <!-- Menu panel -->
-    <div id="panel-menu" class="panel panel-left" aria-hidden="true">
-      <div class="panel-head">
-        <div class="panel-title">Stasiun Proyek</div>
-        <button id="btn-close-menu" class="btn-close">✕</button>
+      <div id="panel-menu" class="panel panel-left" aria-hidden="true">
+        <div class="panel-head">
+          <div class="panel-title">Stasiun Proyek</div>
+          <button id="btn-close-menu" class="btn-close">✕</button>
+        </div>
+        <div class="panel-body" id="menu-list"></div>
+        <div class="panel-foot">Enam aplikasi desktop Windows</div>
       </div>
-      <div class="panel-body" id="menu-list"></div>
-      <div class="panel-foot">Enam aplikasi desktop Windows — masing-masing punya website sendiri.</div>
+
+      <div id="panel-story" class="panel panel-right" aria-hidden="true">
+        <div class="panel-head">
+          <div class="panel-title" id="story-title">Proyek</div>
+          <button id="btn-close-story" class="btn-close">✕</button>
+        </div>
+        <div class="panel-body" id="story-body"></div>
+        <div class="panel-foot">
+          <a id="story-site" class="btn primary" target="_blank">Buka Website →</a>
+        </div>
+      </div>
     </div>
-
-    <!-- Story panel -->
-    <div id="panel-story" class="panel panel-right" aria-hidden="true">
-      <div class="panel-head">
-        <div class="panel-title" id="story-name">Proyek</div>
-        <button id="btn-close-story" class="btn-close">✕</button>
-      </div>
-      <div class="panel-body" id="story-body"></div>
-      <div class="panel-foot">
-        <a id="story-site" class="btn primary" target="_blank">Buka Website →</a>
-      </div>
-    </div>
-
-    <div id="loader" class="loader">MEMUAT DUNIA<span id="loader-dots">...</span></div>
   </div>
-
   <script src="js/main.js"></script>
 </body>
 </html>
