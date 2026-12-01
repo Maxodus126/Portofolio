@@ -3,55 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Maxodus: game-style 3D portfolio for Windows desktop tools - WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, Lyra">
+  <meta name="description" content="Maxodus — portofolio interaktif software Windows: WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, Lyra." />
   <meta name="author" content="Maxodus" />
-  <meta name="theme-color" content="#050508" />
-  <title>Maxodus | 3D Portfolio Game</title>
+  <meta name="theme-color" content="#070a12" />
+  <title>Maxodus | 3D Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb02e'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='700' text-anchor='middle' fill='%23120f08'%3EM%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div id="app">
-    <div id="world" aria-hidden="true"></div>
-
-    <div id="ui">
-      <header id="header">
-        <div class="logo" aria-label="Maxodus">MAXODUS</div>
-        <button id="menu-btn" class="btn ghost" aria-label="Tampilkan menu">MENU</button>
-        <a href="https://github.com/Maxodus126" target="_blank" class="btn outline" aria-label="GitHub">GITHUB</a>
-      </header>
-
-      <main id="hero">
-        <h1 id="title">Portofolio <span class="glitch" data-text="Software">Software</span></h1>
-        <p class="sub">Klik stasiun di dunia 3D untuk lihat cerita</p>
-        <div class="hint">Gerakkan mouse untuk berputar dunia • Klik stasiun yang bersinar</div>
-      </main>
-
-      <div id="panel-menu" class="panel panel-left" aria-hidden="true">
-        <div class="panel-head">
-          <div class="panel-title">Stasiun Proyek</div>
-          <button id="btn-close-menu" class="btn-close">✕</button>
-        </div>
-        <div class="panel-body" id="menu-list"></div>
-        <div class="panel-foot">Enam aplikasi desktop Windows — masing-masing punya website sendiri</div>
-      </div>
-
-      <div id="panel-story" class="panel panel-right" aria-hidden="true">
-        <div class="panel-head">
-          <div class="panel-title" id="story-title">Proyek</div>
-          <button id="btn-close-story" class="btn-close">✕</button>
-        </div>
-        <div class="panel-body" id="story-body"></div>
-        <div class="panel-foot">
-          <a id="story-site" class="btn primary" target="_blank">Buka Website →</a>
-        </div>
-      </div>
-    </div>
-    <div id="loader" class="loader">MEMUAT DUNIA<span id="loader-dots">...</span></div>
+  <!-- Pixel-art RPG world -->
+  <div id="world" aria-hidden="true">
+    <canvas id="rpg" width="320" height="180"></canvas>
+    <div id="rpg-scan" aria-hidden="true"></div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-ring" aria-hidden="true"></div>
+      <p class="loader-text">MEMUAT DUNIA<span id="loader-pct">0%</span></p>
+    </div>
+  </div>
+
+  <header id="hud">
+    <a class="brand" href="#" aria-label="Maxodus">
+      <span class="brand-dot" aria-hidden="true"></span>MAXODUS
+    </a>
+    <div class="hud-actions">
+      <button id="btn-music" class="chip icon-chip" type="button" aria-pressed="false" aria-label="Musik latar">♫</button>
+      <button id="btn-menu" class="chip" type="button" aria-expanded="false" aria-controls="panel-menu">MENU</button>
+      <a class="chip" href="https://github.com/Maxodus126" target="_blank" rel="noopener">GITHUB</a>
+    </div>
+  </header>
+
+  <section id="hero">
+    <p class="eyebrow">Maxodus · Software Windows Desktop</p>
+    <h1>Enam aplikasi,<br /><span class="grad">satu alam semesta.</span></h1>
+    <p class="sub">Klik salah satu portal di bawah untuk membuka cerita proyeknya.</p>
+    <div class="hero-cta">
+      <button id="btn-explore" class="btn primary" type="button">Mulai Jelajah</button>
+      <button id="btn-list" class="btn ghost" type="button">Lihat Daftar</button>
+    </div>
+    <div class="hero-stats" aria-label="Statistik portofolio">
+      <div class="stat"><strong>6</strong><span>Aplikasi</span></div>
+      <div class="stat"><strong>4</strong><span>Bahasa</span></div>
+      <div class="stat"><strong>2</strong><span>Platform</span></div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="works-head">
+      <p class="eyebrow">Pilih proyek</p>
+      <h2>Stasiun Kerja</h2>
+    </div>
+    <div class="works-grid" id="works-grid"></div>
+    <footer class="site-foot">
+      <p>© 2026 Maxodus · Dibangun dengan Three.js + Web Audio</p>
+    </footer>
+  </section>
+
+  <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+
+  <aside id="panel-menu" class="panel side-left" aria-hidden="true" aria-label="Daftar proyek">
+    <div class="panel-head">
+      <h2>Stasiun Proyek</h2>
+      <button class="close" data-close="panel-menu" type="button" aria-label="Tutup menu">✕</button>
+    </div>
+    <div class="panel-body" id="menu-list"></div>
+    <div class="panel-foot">6 aplikasi · klik untuk membuka</div>
+  </aside>
+
+  <aside id="panel-story" class="panel side-right" aria-hidden="true" aria-label="Detail proyek">
+    <div class="panel-head">
+      <div>
+        <p class="story-kicker" id="story-kicker">PROYEK</p>
+        <h2 id="story-title">Proyek</h2>
+      </div>
+      <button class="close" data-close="panel-story" type="button" aria-label="Tutup detail">✕</button>
+    </div>
+    <div class="panel-body" id="story-body"></div>
+    <div class="panel-foot">
+      <a id="story-site" class="btn primary wide" target="_blank" rel="noopener">Buka Website</a>
+    </div>
+  </aside>
+
+  <section id="fallback" class="fallback" hidden>
+    <h2>Stasiun Proyek</h2>
+    <div class="fallback-grid" id="fallback-grid"></div>
+  </section>
+
   <script src="js/main.js" defer></script>
 </body>
 </html>
