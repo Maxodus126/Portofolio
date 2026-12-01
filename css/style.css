@@ -34,9 +34,40 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
+main, .site-header, .site-footer { position: relative; z-index: 1; }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 img { display: block; max-width: 100%; }
+
+/* ---------- Blob cair (latar) ---------- */
+.blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(72px); opacity: .5; }
+.blobs i:nth-child(1) {
+  width: 520px; height: 520px; top: -140px; right: -80px;
+  background: radial-gradient(circle at 35% 35%, #7cc8d0, transparent 62%);
+  animation: drift 20s ease-in-out infinite alternate;
+}
+.blobs i:nth-child(2) {
+  width: 460px; height: 460px; bottom: -160px; left: -100px;
+  background: radial-gradient(circle at 60% 40%, #a9cbe8, transparent 62%);
+  animation: drift 26s ease-in-out infinite alternate-reverse;
+}
+.blobs i:nth-child(3) {
+  width: 360px; height: 360px; top: 34%; left: 55%;
+  background: radial-gradient(circle at 50% 40%, #f2d9a8, transparent 62%);
+  animation: drift 30s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, -50px) scale(1.18); }
+}
 
 .container { width: min(1120px, 92vw); margin-inline: auto; }
 
@@ -91,6 +122,12 @@ img { display: block; max-width: 100%; }
 .bg-wash::after { width: 380px; height: 380px; bottom: -120px; left: -80px; background: #d7e6f2; }
 
 .hero-inner { position: relative; max-width: 760px; }
+.hero-inner > * { animation: rise .7s ease both; }
+.hero-inner > :nth-child(1) { animation-delay: .05s; }
+.hero-inner > :nth-child(2) { animation-delay: .12s; }
+.hero-inner > :nth-child(3) { animation-delay: .2s; }
+.hero-inner > :nth-child(4) { animation-delay: .28s; }
+.hero-inner > :nth-child(5) { animation-delay: .4s; }
 .hero-kicker, .section-kicker {
   font-family: var(--font-display); font-weight: 700; font-size: .9rem;
   color: var(--accent); letter-spacing: .02em;
@@ -144,11 +181,12 @@ img { display: block; max-width: 100%; }
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 .card {
-  background: var(--card-bg); border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.38));
+  border: 1px solid var(--border);
   border-radius: var(--radius); padding: 26px;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: var(--shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--shadow);
   display: flex; flex-direction: column; gap: 18px;
   transition: transform .18s ease, box-shadow .18s ease;
 }
@@ -186,19 +224,21 @@ img { display: block; max-width: 100%; }
 .about-glass {
   background: linear-gradient(150deg, var(--glass-strong), var(--glass));
   border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 34px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--shadow);
+  padding: 34px; backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), var(--shadow);
 }
 .ag-num { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; color: var(--accent); display: block; margin-bottom: 14px; }
 .about-glass p { font-size: 1.05rem; font-weight: 600; }
 
 /* ---------- Kontak ---------- */
 .contact-card {
-  background: linear-gradient(140deg, rgba(255,255,255,.7), rgba(255,255,255,.42));
+  background: linear-gradient(140deg, rgba(255,255,255,.74), rgba(255,255,255,.4));
   border: 1px solid var(--border); border-radius: var(--radius);
   padding: 44px; max-width: 640px; margin-inline: auto; text-align: center;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--shadow);
 }
 .contact-card p { color: var(--ink-soft); max-width: 30em; margin: 0 auto 24px; }
 
