@@ -183,6 +183,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   font-family: var(--head); font-weight: 800; font-size: 15px;
   color: var(--accent); letter-spacing: .06em;
 }
+.ver {
+  font-family: var(--body); font-weight: 800; font-size: 10px;
+  color: #0d1226;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 6px;
+  letter-spacing: .02em;
+}
 .brand-dot {
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--accent);
