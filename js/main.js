@@ -1,7 +1,7 @@
 /* ============================================================
-   Maxodus — 3D Quest (v11) — Three.js, cel-shaded anime look
-   Dunia 3D walkable + Rika (anime girl low-poly) + 6 relic.
-   UI / quest / dialog / audio di-reuse dari versi sebelumnya.
+   Maxodus — 3D Quest (v12) — Story flow / gated bab
+   Perjalanan spiral 6 bab (pintu terkunci sampai bab selesai),
+   beacon penunjuk, objective HUD, gerbang Ruang Kendali di pusat.
    ============================================================ */
 (function () {
   'use strict';
@@ -56,6 +56,7 @@
   var finaleEl = $('finale'), finaleText = $('finale-text'), finaleActions = $('finale-actions');
   var storyPanel = $('panel-story'), storyTitle = $('story-title'), storyBody = $('story-body');
   var promptEl = $('prompt'), promptText = $('prompt-text');
+  var objectiveEl = $('objective'), objectiveText = $('objective-text');
 
   // ---- State ----
   var STORAGE_KEY = 'maxodus-quest-v1';
@@ -102,10 +103,9 @@
     openPanel(storyPanel);
     if (!done[p.id]) { done[p.id] = true; saveProgress(); }
     updateQuestUI();
-    if (completed === 6 && state !== 'finale') finale();
   }
 
-  // ---- Dialog / typewriter ----
+  // ---- Dialog ----
   var dlgQueue = [], dlgBusy = false, typeTimer = null, typeFull = '', typeI = 0;
   function typeTick() {
     typeI = Math.min(typeFull.length, typeI + 2);
@@ -307,7 +307,7 @@
   });
 
   // ---- 3D scene ----
-  var W = 40; // radius dunia
+  var W = 40;
   if (!stage || !window.THREE) {
     fallback.hidden = false;
     loader.classList.add('done');
@@ -333,7 +333,6 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // lights
   scene.add(new THREE.AmbientLight(0x8a7fb0, 0.9));
   var moon = new THREE.DirectionalLight(0xc6c9ff, 1.0);
   moon.position.set(8, 18, 6);
@@ -342,37 +341,39 @@
   fill.position.set(-8, 6, -8);
   scene.add(fill);
 
-  // ground
-  var groundMat = new THREE.MeshToonMaterial({ color: 0x3a6f46 });
-  var ground = new THREE.Mesh(new THREE.CircleGeometry(W, 48), groundMat);
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(W, 48), new THREE.MeshToonMaterial({ color: 0x3a6f46 }));
   ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
   scene.add(ground);
   var ground2 = new THREE.Mesh(new THREE.RingGeometry(W - 0.1, W + 4, 48), new THREE.MeshToonMaterial({ color: 0x2a5538 }));
   ground2.rotation.x = -Math.PI / 2;
   scene.add(ground2);
 
-  // path ribbon
-  var pathPoints = [
-    new THREE.Vector3(0, 0.06, 0),
-    new THREE.Vector3(4, 0.06, -2),
-    new THREE.Vector3(8, 0.06, -1),
-    new THREE.Vector3(12, 0.06, 1),
-    new THREE.Vector3(16, 0.06, 2),
-    new THREE.Vector3(-4, 0.06, -3),
-    new THREE.Vector3(-8, 0.06, -4),
-    new THREE.Vector3(-12, 0.06, -3),
-    new THREE.Vector3(-16, 0.06, -2)
+  // ---- Alur: posisi bab (spiral keluar lalu kembali ke pusat) ----
+  var GUIDE_SPOT = { x: 0, z: -2.5 };
+  var GATE_SPOT = { x: 0, z: 0 };
+  var RELIC_SPOTS = [
+    { x: -3.2, z: -5.2 },
+    { x: -6.4, z: -2.8 },
+    { x: -6.6, z: 2.6 },
+    { x: -3.4, z: 5.4 },
+    { x: 3.4, z: 5.4 },
+    { x: 6.6, z: 2.6 }
   ];
-  var curve = new THREE.CatmullRomCurve3(pathPoints);
-  var tubeGeo = new THREE.TubeGeometry(curve, 200, 0.9, 6, false);
-  var pathMat = new THREE.MeshToonMaterial({ color: 0xd9b378 });
-  var pathMesh = new THREE.Mesh(tubeGeo, pathMat);
+
+  // pathway: guide → tiap bab → gerbang
+  var waypoints = [new THREE.Vector3(GUIDE_SPOT.x, 0.06, GUIDE_SPOT.z)];
+  RELIC_SPOTS.forEach(function (s) { waypoints.push(new THREE.Vector3(s.x, 0.06, s.z)); });
+  waypoints.push(new THREE.Vector3(GATE_SPOT.x, 0.06, GATE_SPOT.z));
+  var curve = new THREE.CatmullRomCurve3(waypoints);
+  var pathMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 300, 0.9, 6, false),
+    new THREE.MeshToonMaterial({ color: 0xd9b378 })
+  );
   pathMesh.scale.y = 0.08;
   pathMesh.position.y = -0.05;
   scene.add(pathMesh);
 
-  // trees
+  // pohon
   var treeGeoTrunk = new THREE.CylinderGeometry(0.12, 0.2, 1.2, 6);
   var treeGeoCanopy = new THREE.ConeGeometry(0.9, 1.8, 7);
   var treeTrunkMat = new THREE.MeshToonMaterial({ color: 0x6d4a33 });
@@ -384,7 +385,7 @@
     var a = rnd() * Math.PI * 2;
     var r = 9 + rnd() * (W - 10);
     var x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (Math.abs(x) < 4 && Math.abs(z) < 3) continue;
+    if (Math.abs(x) < 7 && Math.abs(z) < 7) continue;
     treeObstacles.push({ x: x, z: z, r: 1.1 + rnd() * 0.5 });
     var tree = new THREE.Group();
     var trunk = new THREE.Mesh(treeGeoTrunk, treeTrunkMat);
@@ -399,7 +400,7 @@
     scene.add(tree);
   }
 
-  // stars
+  // bintang + bulan
   var starPos = [];
   for (var s0 = 0; s0 < 400; s0++) {
     var sa = rnd() * Math.PI * 2, sr = 60 + rnd() * 60, sy = 10 + rnd() * 40;
@@ -407,62 +408,96 @@
   }
   var starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-  var starMat = new THREE.PointsMaterial({ color: 0xfff0dc, size: 0.35, transparent: true, opacity: 0.8 });
-  scene.add(new THREE.Points(starGeo, starMat));
-
-  // moon
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff0dc, size: 0.35, transparent: true, opacity: 0.8 })));
   var moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffe0b0 }));
   moonMesh.position.set(26, 20, -30);
   scene.add(moonMesh);
 
-  // ---- Relics ----
+  // ---- Relics (6 bab) ----
   var relicMeshes = [];
-  var relicPositions = [];
   var relicLights = [];
-  var relicDefs = [
-    { p: projects[0], x: 5, z: -2.4 },
-    { p: projects[1], x: 9, z: -1.4 },
-    { p: projects[2], x: 13, z: 0.4 },
-    { p: projects[3], x: -5, z: -3.6 },
-    { p: projects[4], x: -9, z: -4.6 },
-    { p: projects[5], x: -13, z: -3.6 }
-  ];
-  relicDefs.forEach(function (d) {
+  function activeIndex() {
+    for (var i = 0; i < projects.length; i++) if (!done[projects[i].id]) return i;
+    return -1;
+  }
+
+  RELIC_SPOTS.forEach(function (spot, idx) {
+    var p = projects[idx];
     var group = new THREE.Group();
+
+    // berkas
     var beam = new THREE.Mesh(
       new THREE.CylinderGeometry(0.9, 1.3, 6, 12, 1, true),
-      new THREE.MeshBasicMaterial({ color: d.p.color, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
     );
     beam.position.y = 3;
     group.add(beam);
+
+    // kristal
     var crystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.75),
-      new THREE.MeshToonMaterial({ color: d.p.color, emissive: d.p.color, emissiveIntensity: 0.35 })
+      new THREE.MeshToonMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.2 })
     );
     crystal.position.y = 1.6;
     group.add(crystal);
+
+    // cincin
     var ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.1, 0.05, 8, 28),
-      new THREE.MeshBasicMaterial({ color: d.p.color, transparent: true, opacity: 0.6 })
+      new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.45 })
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.9;
     group.add(ring);
-    var base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.9, 1.1, 0.25, 16),
-      new THREE.MeshToonMaterial({ color: 0x3e4a78 })
-    );
+
+    // alas
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.25, 16), new THREE.MeshToonMaterial({ color: 0x3e4a78 }));
     base.position.y = 0.12;
     group.add(base);
-    group.position.set(d.x, 0, d.z);
+
+    // beacon penunjuk
+    var beacon = new THREE.Mesh(
+      new THREE.ConeGeometry(0.35, 1.8, 12),
+      new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.6, depthWrite: false })
+    );
+    beacon.position.y = 4.4;
+    beacon.visible = false;
+    group.add(beacon);
+
+    group.position.set(spot.x, 0, spot.z);
     scene.add(group);
-    relicMeshes.push({ group: group, crystal: crystal, ring: ring, def: d });
-    relicPositions.push({ x: d.x, z: d.z });
-    var pl = new THREE.PointLight(d.p.color, 1.2, 10);
-    pl.position.set(d.x, 2.2, d.z);
+
+    relicMeshes.push({ group: group, crystal: crystal, ring: ring, beam: beam, beacon: beacon, def: { p: p, idx: idx } });
+
+    var pl = new THREE.PointLight(p.color, 0.6, 10);
+    pl.position.set(spot.x, 2.2, spot.z);
     scene.add(pl);
     relicLights.push(pl);
   });
+
+  // ---- Gerbang Ruang Kendali (pusat) ----
+  var gateGroup = new THREE.Group();
+  var gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffd26a, transparent: true, opacity: 0.6 }));
+  gateRing.rotation.x = Math.PI / 2;
+  gateRing.position.y = 0.15;
+  gateGroup.add(gateRing);
+  var gatePillar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 0.5, 16), new THREE.MeshToonMaterial({ color: 0x4a5480 }));
+  gatePillar.position.y = 0.3;
+  gateGroup.add(gatePillar);
+  var gateCrystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(1.3),
+    new THREE.MeshToonMaterial({ color: 0xffd26a, emissive: 0xffb84d, emissiveIntensity: 0.12 })
+  );
+  gateCrystal.position.y = 2.1;
+  gateGroup.add(gateCrystal);
+  var gateGlow = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffd26a, transparent: true, opacity: 0.06, depthWrite: false }));
+  gateGlow.position.y = 2.1;
+  gateGroup.add(gateGlow);
+  gateGroup.position.set(GATE_SPOT.x, 0, GATE_SPOT.z);
+  scene.add(gateGroup);
+  var gateLight = new THREE.PointLight(0xffb84d, 0.5, 12);
+  gateLight.position.set(GATE_SPOT.x, 2.5, GATE_SPOT.z);
+  scene.add(gateLight);
 
   // guide orb
   var guideOrb = new THREE.Group();
@@ -470,10 +505,10 @@
   guideOrb.add(orb);
   var orbGlow = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.18 }));
   guideOrb.add(orbGlow);
-  guideOrb.position.set(0, 1.2, -0.5);
+  guideOrb.position.set(GUIDE_SPOT.x, 1.2, GUIDE_SPOT.z);
   scene.add(guideOrb);
 
-  // ---- Rika (anime girl low-poly) ----
+  // ---- Rika ----
   function buildRika() {
     var g = new THREE.Group();
     var skin = new THREE.MeshToonMaterial({ color: 0xffe0c5 });
@@ -484,69 +519,39 @@
     var shoes = new THREE.MeshToonMaterial({ color: 0x4a3a66 });
     var eye = new THREE.MeshToonMaterial({ color: 0x2a3550 });
 
-    // kaki
     var legGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.7, 8);
-    var leftLeg = new THREE.Mesh(legGeo, skin);
-    leftLeg.position.set(-0.22, 0.35, 0);
-    leftLeg.name = 'leftLeg';
-    g.add(leftLeg);
-    var rightLeg = new THREE.Mesh(legGeo, skin);
-    rightLeg.position.set(0.22, 0.35, 0);
-    rightLeg.name = 'rightLeg';
-    g.add(rightLeg);
+    var leftLeg = new THREE.Mesh(legGeo, skin); leftLeg.position.set(-0.22, 0.35, 0); leftLeg.name = 'leftLeg'; g.add(leftLeg);
+    var rightLeg = new THREE.Mesh(legGeo, skin); rightLeg.position.set(0.22, 0.35, 0); rightLeg.name = 'rightLeg'; g.add(rightLeg);
     var shoeGeo = new THREE.SphereGeometry(0.17, 10, 8);
     var leftShoe = new THREE.Mesh(shoeGeo, shoes); leftShoe.position.set(-0.22, 0.04, 0.06); leftShoe.scale.set(1, 0.7, 1.4);
     var rightShoe = new THREE.Mesh(shoeGeo, shoes); rightShoe.position.set(0.22, 0.04, 0.06); rightShoe.scale.set(1, 0.7, 1.4);
     g.add(leftShoe); g.add(rightShoe);
 
-    // rok
     var skirt = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.55, 12), skirtMat);
-    skirt.position.y = 0.82;
-    skirt.name = 'skirt';
-    g.add(skirt);
+    skirt.position.y = 0.82; skirt.name = 'skirt'; g.add(skirt);
 
-    // badan
     var body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.7, 12), blouse);
-    body.position.y = 1.15;
-    g.add(body);
+    body.position.y = 1.15; g.add(body);
     var collar = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshToonMaterial({ color: 0xe0558f }));
-    collar.position.set(0, 1.36, 0.28);
-    collar.scale.set(1, 0.5, 0.6);
-    g.add(collar);
+    collar.position.set(0, 1.36, 0.28); collar.scale.set(1, 0.5, 0.6); g.add(collar);
 
-    // lengan
     var armGeo = new THREE.CylinderGeometry(0.11, 0.12, 0.5, 8);
     var leftArm = new THREE.Mesh(armGeo, blouse); leftArm.position.set(-0.44, 1.2, 0); leftArm.name = 'leftArm'; g.add(leftArm);
     var rightArm = new THREE.Mesh(armGeo, blouse); rightArm.position.set(0.44, 1.2, 0); rightArm.name = 'rightArm'; g.add(rightArm);
 
-    // kepala
     var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 16), skin);
-    head.position.y = 1.85;
-    head.name = 'head';
-    g.add(head);
-    // rambut belakang
+    head.position.y = 1.85; head.name = 'head'; g.add(head);
     var backHair = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 16), hairMat);
-    backHair.position.set(0, 1.95, -0.08);
-    backHair.scale.set(1.02, 0.9, 1.05);
-    g.add(backHair);
-    // poni
+    backHair.position.set(0, 1.95, -0.08); backHair.scale.set(1.02, 0.9, 1.05); g.add(backHair);
     var fringe = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 12), hairMat);
-    fringe.position.set(0, 2.06, 0.02);
-    fringe.scale.set(1.05, 0.6, 1.0);
-    g.add(fringe);
+    fringe.position.set(0, 2.06, 0.02); fringe.scale.set(1.05, 0.6, 1.0); g.add(fringe);
     var fringeLight = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), hairLight);
-    fringeLight.position.set(0, 2.09, 0.06);
-    fringeLight.scale.set(0.8, 0.4, 0.8);
-    g.add(fringeLight);
-    // ahoge
+    fringeLight.position.set(0, 2.09, 0.06); fringeLight.scale.set(0.8, 0.4, 0.8); g.add(fringeLight);
     var ahoge = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 6, 12), hairLight);
-    ahoge.position.set(0.12, 2.55, 0);
-    ahoge.rotation.z = 0.5;
-    g.add(ahoge);
-    // mata
+    ahoge.position.set(0.12, 2.55, 0); ahoge.rotation.z = 0.5; g.add(ahoge);
+
     var leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), eye); leftEye.position.set(-0.18, 1.86, 0.44); leftEye.name = 'leftEye'; g.add(leftEye);
     var rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), eye); rightEye.position.set(0.18, 1.86, 0.44); rightEye.name = 'rightEye'; g.add(rightEye);
-    // pipi
     var blushMat = new THREE.MeshToonMaterial({ color: 0xff9a8a, transparent: true, opacity: 0.5 });
     var leftBlush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), blushMat); leftBlush.position.set(-0.32, 1.72, 0.42); leftBlush.scale.set(1.3, 0.7, 0.6); g.add(leftBlush);
     var rightBlush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), blushMat); rightBlush.position.set(0.32, 1.72, 0.42); rightBlush.scale.set(1.3, 0.7, 0.6); g.add(rightBlush);
@@ -557,9 +562,9 @@
   var rika = buildRika();
   scene.add(rika.group);
   var playerPos = new THREE.Vector3(0, 0, 1.5);
-  rika.group.position.set(0, 0, 1.5);
+  rika.group.position.copy(playerPos);
 
-  // ---- Aman ----
+  // ---- Raycast jalan ----
   var walkTarget = null;
   var raycaster = new THREE.Raycaster();
   var pointerNDC = new THREE.Vector2();
@@ -578,38 +583,46 @@
   renderer.domElement.addEventListener('pointerdown', onStagePointerDown);
   renderer.domElement.addEventListener('pointerdown', ensureAudio);
 
-  // ---- Interaction ----
-  var currentNear = null;
-  function nearestRelic() {
-    var best = null, bestD = 2.6;
-    for (var i = 0; i < relicPositions.length; i++) {
-      var d = Math.sqrt(Math.pow(playerPos.x - relicPositions[i].x, 2) + Math.pow(playerPos.z - relicPositions[i].z, 2));
-      if (d < bestD) { bestD = d; best = relicDefs[i]; }
-    }
-    return best;
+  // ---- Jarak ----
+  function dist2(x1, z1, x2, z2) { return Math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2)); }
+  function nearGuide() { return dist2(playerPos.x, playerPos.z, GUIDE_SPOT.x, GUIDE_SPOT.z) < 2.6; }
+  function nearActive() {
+    var ai = activeIndex();
+    if (ai < 0) return null;
+    var s = RELIC_SPOTS[ai];
+    if (dist2(playerPos.x, playerPos.z, s.x, s.z) < 2.6) return projects[ai];
+    return null;
   }
-  function nearGuide() {
-    var d = Math.sqrt(playerPos.x * playerPos.x + Math.pow(playerPos.z - (-0.5), 2));
-    return d < 2.6;
-  }
+  function nearGate() { return dist2(playerPos.x, playerPos.z, GATE_SPOT.x, GATE_SPOT.z) < 2.6; }
+  function allDone() { return activeIndex() < 0; }
+
+  // ---- Interaksi ----
   function tryInteract() {
     if (nearGuide()) {
       crackle();
       showDialog([
         { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
         { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
-        { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
-        { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
+        { name: 'MAXODUS', text: 'Enam mesin mati. Ikuti jalan cahaya ini — tiap mesin satu bab.\nSelelesai satu, bab berikutnya terbuka.', actions: null },
+        { name: 'MAXODUS', text: 'Saat keenam mesin menyala, gerbang Ruang Kendali di pusat akan terbuka.\nGunakan WASD / panah / D-pad.', actions: [
           { label: 'MULAI', primary: true, cb: function () { state = 'play'; walkTarget = null; } },
           { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
         ] }
       ]);
       return;
     }
-    var near = nearestRelic();
-    if (!near) return;
+    if (nearGate()) {
+      if (allDone()) { finale(); return; }
+      crackle();
+      showDialog([{ name: 'RUANG KENDALI', text: 'Gerbang ini masih terkunci.\nEnam mesin harus menyala dulu.', actions: [
+        { label: 'OK', primary: true, cb: function () { hideDialog(); } }
+      ] }]);
+      return;
+    }
+    var p = nearActive();
+    if (!p) return;
     crackle();
-    var p = near.p;
+    var ai = activeIndex();
     if (done[p.id]) {
       showDialog([{ name: p.name + ' · ' + p.lang, text: p.scene, actions: [
         { label: 'BACA KISAH', primary: true, cb: function () { openStory(p); } },
@@ -617,7 +630,7 @@
       ] }]);
     } else {
       showDialog([
-        { name: p.name + ' · ' + p.lang, text: p.scene, actions: null },
+        { name: 'BAB ' + (ai + 1) + ' · ' + p.name, text: p.scene, actions: null },
         { name: 'RIKA', text: 'Mesin ' + p.name + ' mulai berdengung lagi.\nAku perlu membaca kisahnya untuk menyalakan intinya.', actions: [
           { label: 'BACA KISAH', primary: true, cb: function () { openStory(p); } },
           { label: 'NANTI SAJA', cb: function () { hideDialog(); } }
@@ -632,7 +645,7 @@
     hideDialog();
     closePanel(storyPanel); closePanel($('panel-quest'));
     finaleText.textContent =
-      'Enam mesin menyala, dan langit terang kembali.\n\n' +
+      'Enam mesin menyala, dan gerbang Ruang Kendali terbuka.\n\n' +
       'Maxodus tersenyum padamu.\n"Kerja bagus, Rika. Kau memang satu-satunya yang bisa."\n\n' +
       'Laboratorium pulih. Enam proyek ini hidup di GitHub, dan beberapa masih terus tumbuh.\n\n' +
       '© 2026 Maxodus · Dibangun dengan Three.js + Web Audio.';
@@ -659,22 +672,31 @@
   var phase = 0;
   var blinkTimer = 0;
 
-  function updatePrompt() {
-    currentNear = nearGuide() ? 'guide' : (nearestRelic() ? 'relic' : null);
-    if (state === 'play' && currentNear && !dlg.classList.contains('open')) {
-      promptText.textContent = currentNear === 'guide' ? 'Tekan E — bicara dengan Maxodus' : 'Tekan E — periksa mesin';
-      promptEl.classList.add('visible');
-      promptEl.hidden = false;
+  function updateObjective() {
+    var ai = activeIndex();
+    if (ai >= 0) {
+      objectiveText.textContent = 'Bab ' + (ai + 1) + '/6 · ' + projects[ai].name;
+      objectiveEl.classList.remove('obj-done');
     } else {
-      promptEl.classList.remove('visible');
+      objectiveText.textContent = 'Ruang Kendali terbuka — kembali ke pusat';
+      objectiveEl.classList.add('obj-done');
     }
+  }
+  function updatePrompt() {
+    var show = false, txt = '';
+    if (state === 'play' && !dlg.classList.contains('open')) {
+      if (nearGuide()) { show = true; txt = 'Tekan E — bicara dengan Maxodus'; }
+      else if (nearGate()) { show = true; txt = allDone() ? 'Tekan E — masuki Ruang Kendali' : 'Gerbang terkunci'; }
+      else if (nearActive()) { show = true; txt = 'Tekan E — periksa mesin'; }
+    }
+    if (show) { promptText.textContent = txt; promptEl.classList.add('visible'); promptEl.hidden = false; }
+    else { promptEl.classList.remove('visible'); }
   }
 
   function tick() {
     var dt = Math.min(clock.getDelta(), 0.05);
     var t = clock.elapsedTime;
 
-    // gerak
     var dx = 0, dz = 0;
     if (keys['w']) dz -= 1;
     if (keys['s']) dz += 1;
@@ -682,8 +704,8 @@
     if (keys['d']) dx += 1;
     if (!dx && !dz && walkTarget) {
       var vx = walkTarget.x - playerPos.x, vz = walkTarget.z - playerPos.z;
-      var dist = Math.sqrt(vx * vx + vz * vz);
-      if (dist > 0.3) { dx = vx / dist; dz = vz / dist; } else { walkTarget = null; }
+      var d = Math.sqrt(vx * vx + vz * vz);
+      if (d > 0.3) { dx = vx / d; dz = vz / d; } else { walkTarget = null; }
     }
     var moving = (dx !== 0 || dz !== 0);
     if (moving) {
@@ -698,17 +720,15 @@
         var tr = treeObstacles[ti];
         if (Math.sqrt((nx - tr.x) * (nx - tr.x) + (nz - tr.z) * (nz - tr.z)) < tr.r) { blocked = true; break; }
       }
-      if (blocked) { nx = playerPos.x; nz = playerPos.z; }
-      playerPos.set(nx, 0, nz);
+      if (!blocked) playerPos.set(nx, 0, nz);
       phase += dt * 9;
       var heading = Math.atan2(dx, dz);
       rika.group.rotation.y = heading;
     } else {
       phase = 0;
     }
-    rika.group.position.copy(playerPos);
+    rika.group.position.set(playerPos.x, 0, playerPos.z);
 
-    // animasi
     var swing = moving ? Math.sin(phase) * 0.9 : Math.sin(t * 2) * 0.12;
     rika.leftLeg.rotation.x = swing;
     rika.rightLeg.rotation.x = -swing;
@@ -719,30 +739,42 @@
     rika.skirt.rotation.z = swing * 0.18;
     rika.skirt.position.y = 0.82 + hop;
     rika.fringe.position.y = 2.06 + hop;
-    // kedip
     blinkTimer += dt;
     var blink = Math.sin(blinkTimer * 0.7) > 0.99;
     rika.leftEye.scale.y = blink ? 0.1 : 1;
     rika.rightEye.scale.y = blink ? 0.1 : 1;
 
-    // guide orb bob
     guideOrb.position.y = 1.2 + Math.sin(t * 2) * 0.15;
 
-    // relics float/rotate
+    var ai = activeIndex();
     relicMeshes.forEach(function (rm, i) {
+      var isDone = !!done[rm.def.p.id];
+      var isActive = i === ai && !isDone;
+      var isFuture = i > ai;
       rm.crystal.position.y = 1.6 + Math.sin(t * 1.6 + i) * 0.12;
       rm.crystal.rotation.y = t * 0.8;
       rm.ring.rotation.z = t * 0.6;
-      var doneFlag = !!done[rm.def.p.id];
-      rm.crystal.material.emissiveIntensity = doneFlag ? 0.8 : 0.35;
-      relicLights[i].intensity = doneFlag ? 1.8 : 1.2;
+      rm.ring.material.opacity = isFuture ? 0.18 : (isActive ? 0.85 : 0.5);
+      rm.beam.material.opacity = isFuture ? 0.03 : (isActive ? 0.2 : 0.1);
+      rm.crystal.material.emissiveIntensity = isFuture ? 0.06 : (isDone ? 0.8 : 0.4);
+      rm.beacon.visible = isActive;
+      rm.beacon.rotation.y = t * 2;
+      relicLights[i].intensity = isFuture ? 0.2 : (isDone ? 1.8 : 1.4);
+      if (isActive) rm.beacon.scale.set(1, 1 + Math.sin(t * 4) * 0.2, 1);
     });
 
-    // kamera
+    var gateOpen = allDone();
+    gateCrystal.rotation.y = t * 0.5;
+    gateRing.rotation.z = t * (gateOpen ? 1.4 : 0.3);
+    gateCrystal.material.emissiveIntensity = gateOpen ? 0.9 : 0.12;
+    gateGlow.material.opacity = gateOpen ? 0.14 : 0.05;
+    gateLight.intensity = gateOpen ? 2.2 : 0.5;
+
     var targetCam = new THREE.Vector3(playerPos.x, 5.2, playerPos.z + 6.5);
     camera.position.lerp(targetCam, 1 - Math.exp(-3 * dt));
     camera.lookAt(playerPos.x, 1.6, playerPos.z);
 
+    updateObjective();
     updatePrompt();
     renderer.render(scene, camera);
   }
@@ -754,8 +786,8 @@
     showDialog([
       { name: 'MAXODUS', text: 'Ah, kau akhirnya bangun, Rika.\nKau "Tech Gremlin" terbaik di alam semesta ini — bilan kunamakan begitu.', actions: null },
       { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
-      { name: 'MAXODUS', text: 'Justru itu. Enam mesin karya-ku mati, dan kau satu-satunya yang bisa memperbaikinya.\nTemukan, pelajari kisahnya, lalu nyalakan kembali.', actions: null },
-      { name: 'MAXODUS', text: 'Bila keenam mesin menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
+      { name: 'MAXODUS', text: 'Enam mesin mati. Ikuti jalan cahaya ini — tiap mesin satu bab.\nSelelesai satu, bab berikutnya terbuka.', actions: null },
+      { name: 'MAXODUS', text: 'Saat keenam mesin menyala, gerbang Ruang Kendali di pusat akan terbuka.\nGunakan WASD / panah / D-pad.', actions: [
         { label: 'MULAI', primary: true, cb: function () { state = 'play'; walkTarget = null; } },
         { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
       ] }
@@ -782,15 +814,5 @@
   loader.classList.add('done');
 
   try { beginIntro(); } catch (err) { if (window.console) console.error('[portfolio] intro failed', err); }
-
-  var _finaleFired = false;
-  (function watch() {
-    if (!_finaleFired && completed === projects.length && state !== 'boot') {
-      _finaleFired = true;
-      finale();
-      return;
-    }
-    if (!_finaleFired) setTimeout(watch, 300);
-  })();
 
 })();

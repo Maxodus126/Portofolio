@@ -41,6 +41,21 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   pointer-events: none;
 }
 
+/* ---------- Objective ---------- */
+.objective {
+  position: fixed; top: 66px; left: 50%; z-index: 26;
+  transform: translateX(-50%);
+  background: rgba(16, 20, 40, .88);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 18px;
+  font-family: var(--head); font-weight: 700; font-size: 12px;
+  color: #ffd9a0; letter-spacing: .02em;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.objective .obj-done { color: var(--green); }
+
 /* ---------- Prompt interaksi ---------- */
 .prompt {
   position: fixed; left: 50%; top: 62%; z-index: 26;
