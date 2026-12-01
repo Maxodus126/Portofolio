@@ -1,43 +1,43 @@
 /* ============================================================
-   Maxodus — RPG Quest (v8)
-   Petualangan side-scroller top-down: temukan 6 mesin
-   (proyek), baca kisahnya, perbaiki, buka Ruang Kendali.
+   Maxodus — RPG Quest Anime (v9)
+   Visual anime anti-alias: langit gradien, gunung, padang rumput,
+   karakter chibi, altar kristal. Alur quest / logic tetap.
    ============================================================ */
 (function () {
   'use strict';
 
   var projects = [
-    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', mono: 'WM',
+    { id: 'winmac', name: 'WIN MAC', lang: 'Rust', color: '#9bb4ff',
       site: 'https://maxodus126.github.io/WinMac/',
       desc: 'Dock ala macOS dan menu bar untuk Windows 11. Ditulis dari nol dengan Rust di atas Win32, tanpa Windhawk dan tanpa patch Explorer.',
       tags: ['Desktop', 'Rust', 'Windows'],
       facts: ['Dock macOS asli di Windows 11', 'Tanpa patch Explorer', 'Dibangun di atas Win32'],
       scene: 'Sebuah dock elegan menunggu di panggung Windows 11.\nSemua dimulai dari sini.' },
-    { id: 'allsense', name: 'AllSense Control', lang: 'C#', mono: 'AS',
+    { id: 'allsense', name: 'AllSense Control', lang: 'C#', color: '#ffd26a',
       site: 'https://maxodus126.github.io/AllSense-Control/',
       desc: 'Panel kendali daya laptop Windows: kecerahan, volume, power mode, dan hotkey global. Tanpa admin dan tanpa driver vendor.',
       tags: ['Utilitas', '.NET', 'Windows'],
       facts: ['Kecerahan & volume satu panel', 'Hotkey global', 'Tanpa admin, tanpa driver vendor'],
       scene: 'Panel kendali daya — kecerahan, volume, mode.\nTanpa admin, tanpa driver vendor.' },
-    { id: '9router', name: '9Router Controller Pro', lang: 'Python', mono: '9R',
+    { id: '9router', name: '9Router Controller Pro', lang: 'Python', color: '#7ee06d',
       site: 'https://maxodus126.github.io/9router-controller/',
       desc: 'GUI manager untuk 9router. Start dan stop sekali klik, status real-time, monitoring RAM, dan console langsung di jendela aplikasi.',
       tags: ['GUI', 'Python', 'Windows'],
       facts: ['Start/stop sekali klik', 'Monitoring RAM real-time', 'Console terintegrasi'],
       scene: 'Sebuah konsol raksasa menggerakkan 9router.\nStart, stop, monitoring — semua sekali klik.' },
-    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', mono: 'SF',
+    { id: 'spotifast', name: 'Spotifast', lang: 'TypeScript', color: '#b6f27a',
       site: 'https://maxodus126.github.io/Spotifast/',
       desc: 'Marketplace Spotify untuk memasang theme, extension, dan snippet langsung dari dalam aplikasi Spotify.',
       tags: ['Spotify', 'Tool', 'Plugin'],
       facts: ['Pasang tema dari dalam Spotify', 'Extension & snippet', 'Tanpa keluar aplikasi'],
       scene: 'Marketplace kecil untuk mempercantik Spotify.\nTema, extension, dan snippet langsung dari aplikasi.' },
-    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', mono: 'TG',
+    { id: 'taskbar', name: 'Taskbar Glass', lang: 'Rust', color: '#6fd8e8',
       site: 'https://maxodus126.github.io/Taskbar-Glass/',
       desc: 'Dock liquid-glass untuk Windows 10/11 dengan refraksi wallpaper live, bukan sekadar blur. Dilengkapi widget AI, musik, kalender, dan sistem.',
       tags: ['Dock', 'Rust', 'Windows'],
       facts: ['Refraksi wallpaper live', 'Widget AI, musik, kalender', 'Liquid glass asli'],
       scene: 'Kaca cair dengan refraksi wallpaper live.\nDock masa depan untuk Windows.' },
-    { id: 'lyra', name: 'Lyra', lang: 'Rust', mono: 'LY',
+    { id: 'lyra', name: 'Lyra', lang: 'Rust', color: '#c9a2ff',
       site: 'https://maxodus126.github.io/Lyra-Music/',
       desc: 'Pemutar musik offline-first untuk desktop Windows dan Android. Streaming YouTube, impor playlist, lirik, equalizer — tanpa iklan dan tanpa akun.',
       tags: ['Musik', 'Rust', 'Tauri'],
@@ -111,7 +111,7 @@
   var dlgQueue = [], dlgBusy = false, typeTimer = null, typeFull = '', typeI = 0;
 
   function typeTick() {
-    typeI = Math.min(typeFull.length, typeI + 3);
+    typeI = Math.min(typeFull.length, typeI + 2);
     dlgText.textContent = typeFull.slice(0, typeI);
     if (typeI < typeFull.length) typeTimer = setTimeout(typeTick, 16);
     else dlgBusy = false;
@@ -271,9 +271,7 @@
   window.addEventListener('keydown', function (e) {
     ensureAudio();
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1) e.preventDefault();
-    var simple = {
-      ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd'
-    }[e.key];
+    var simple = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key];
     if (simple || /^[wasd]$/.test(e.key)) keys[simple || e.key] = true;
     var k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter' || k === ' ') {
@@ -297,14 +295,14 @@
   if (touchPad) {
     touchPad.querySelectorAll('button').forEach(function (b) {
       var k = b.dataset.k;
-      var activate = function (v) { keys[k] = v; };
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); activate(true); });
-      b.addEventListener('pointerup', function () { activate(false); });
-      b.addEventListener('pointerleave', function () { activate(false); });
-      b.addEventListener('pointercancel', function () { activate(false); });
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[k] = true; });
+      b.addEventListener('pointerup', function () { keys[k] = false; });
+      b.addEventListener('pointerleave', function () { keys[k] = false; });
+      b.addEventListener('pointercancel', function () { keys[k] = false; });
     });
   }
-  // Sentuh: klik kanvas untuk berjalan ke target / interaksi
+
+  // Sentuh: klik kanvas → berjalan / interaksi
   var walkTarget = null;
   canvas.addEventListener('pointerdown', function (e) {
     if (state !== 'play') return;
@@ -312,7 +310,6 @@
     var sx = (e.clientX - r.left) / r.width * canvas.width;
     var sy = (e.clientY - r.top) / r.height * canvas.height;
     var wx = sx + camX, wy = sy + camY;
-    // ketuk dekat objek interaktif → interaksi
     if (nearPrompt(guide.x, guide.y)) { tryInteract(); return; }
     for (var i = 0; i < questStones.length; i++) {
       var s = questStones[i];
@@ -332,15 +329,13 @@
     b.addEventListener('click', function () { closePanel($(b.dataset.close)); });
   });
 
-  // ---- World ----
+  // ---- World (collision grid) ----
   var TS = 16, VW = 520, VH = 270;
   var ROWS = 20, COLS = 40;
   var GRASS_Y = 12, WALK_Y = 13;
-  var GROUND_Y = GRASS_Y * TS;      // 192
   var SPAWN = { x: 48, y: 196 };
-  var HEROW = 10, HEROH = 12;
+  var HEROW = 12, HEROH = 14;
 
-  // Tilemap: 0 langit, 1 rumput, 2 tanah, 3 jurang, 4 tembok, 5 pohon
   var map = [];
   (function () {
     for (var y = 0; y < ROWS; y++) {
@@ -348,14 +343,13 @@
       for (var x = 0; x < COLS; x++) {
         var t = 0;
         if (y === 0 || y === ROWS - 1 || x === 0 || x === COLS - 1) t = 4;
-        else if (y === GRASS_Y) t = 1;
-        else if (y === WALK_Y) t = 2;
+        else if (y === GRASS_Y || y === WALK_Y) t = 1;
         else if (y > WALK_Y) t = 3;
         row.push(t);
       }
       map.push(row);
     }
-    var trees = [[3,5],[7,8],[11,4],[14,9],[18,6],[22,10],[26,5],[30,8],[34,4],[37,9]];
+    var trees = [[3,5],[7,9],[11,4],[14,10],[18,6],[22,11],[26,5],[30,9],[34,4],[37,10]];
     trees.forEach(function (tr) { map[tr[1]][tr[0]] = 5; });
   })();
 
@@ -366,16 +360,23 @@
   }
   function tileAt(tx, ty) { return (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) ? 4 : map[ty][tx]; }
 
-  // Quest plaques (di atas rumput)
+  var treeList = [];
+  (function () {
+    for (var y = 0; y < ROWS; y++)
+      for (var x = 0; x < COLS; x++)
+        if (map[y][x] === 5) treeList.push({ x: x * TS + 8, y: y * TS });
+  })();
+
+  // Quest relics (duduk di padang rumput)
   var questStones = [
-    { id: 'winmac', x: 64, y: GROUND_Y },
-    { id: 'allsense', x: 150, y: GROUND_Y },
-    { id: '9router', x: 236, y: GROUND_Y },
-    { id: 'spotifast', x: 322, y: GROUND_Y },
-    { id: 'taskbar', x: 408, y: GROUND_Y },
-    { id: 'lyra', x: 494, y: GROUND_Y }
+    { id: 'winmac', x: 64, y: 186 },
+    { id: 'allsense', x: 150, y: 186 },
+    { id: '9router', x: 236, y: 186 },
+    { id: 'spotifast', x: 322, y: 186 },
+    { id: 'taskbar', x: 408, y: 186 },
+    { id: 'lyra', x: 494, y: 186 }
   ];
-  var guide = { x: 24, y: GROUND_Y + 12 };
+  var guide = { x: 24, y: 190 };
   var hero = { x: SPAWN.x, y: SPAWN.y, dir: 1, phase: 0, blink: 0 };
   var lastStep = -1;
 
@@ -387,19 +388,6 @@
     return ((h ^ (h >> 16)) >>> 0) / 4294967295;
   }
 
-  // sprite hero
-  var C = { K: '#1a1205', S: '#f6c889', H: '#8b4a2b', B: '#3a4a8a', L: '#e8e0c8' };
-  var FA = ['..........', '...KKKK...', '..KSSSSK..', '..KSSSSK..', '..KSSSSK..',
-    '.KHBBBBSK.', 'KHHBBBBHK.', '.KHLBBLK..', '.KB.BK....', 'KK..KK....',
-    'KK..KK....', '.K..K.....'];
-  var FB = ['..........', '...KKKK...', '..KSSSSK..', '..KSSSSK..', '..KSSSSK..',
-    '.KHBBBBSK.', 'KHHBBBBHK.', '.KBLBBK...', '..KB.K....', '..KK..KK..',
-    '..KK..KK..', '..K...K...'];
-  var FC = ['..........', '...KKKK...', '..KSSSSK..', '..KSSSSK..', '..KSSSSK..',
-    '.KHBBBBSK.', 'KHHBBBBHK.', '.KBBLBK...', '.KB..K....', 'KK..KK....',
-    'KK..KK....', '.K...K....'];
-  var FRAMES = [FA, FB, FC];
-
   // image cache
   var imgs = {};
   function imgFor(p) {
@@ -410,158 +398,404 @@
     return imgs[p.id];
   }
 
-  // ---- Draw ----
+  // ---- Canvas helpers ----
   var g = canvas.getContext('2d');
   var camX = 0, camY = 0, tNow = 0, dtNow = 0, last = 0;
 
+  function roundedRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function egg(x, y, rx, ry, fill) {
+    g.fillStyle = fill;
+    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill();
+  }
+
+  // ---- Dekorasi statis ----
   var stars = [];
-  (function () { for (var i = 0; i < 80; i++) stars.push([rnd() * VW, rnd() * VH * 0.5, rnd() < 0.2 ? 2 : 1, rnd() * 6.28]); })();
+  (function () { for (var i = 0; i < 60; i++) stars.push([rnd() * VW, rnd() * 90, rnd() < 0.2 ? 1.8 : 1, rnd() * 6.28]); })();
+  var clouds = [];
+  (function () {
+    for (var i = 0; i < 5; i++) clouds.push({ x: rnd() * VW, y: 18 + rnd() * 60, s: 0.7 + rnd() * 0.9, sp: 2 + rnd() * 3 });
+  })();
   var fireflies = [];
-  (function () { for (var i = 0; i < 16; i++) fireflies.push({ x: rnd() * VW, y: rnd() * VH * 0.6, a: rnd() * 6.28, r: 8 + rnd() * 16, sp: 0.5 + rnd() * 1.2, ph: rnd() * 6.28 }); })();
+  (function () {
+    for (var i = 0; i < 18; i++) fireflies.push({ x: rnd() * VW, y: 160 + rnd() * 80, a: rnd() * 6.28, r: 10 + rnd() * 18, sp: 0.5 + rnd() * 1.2, ph: rnd() * 6.28 });
+  })();
+  var flowers = [];
+  (function () {
+    for (var i = 0; i < 60; i++) flowers.push({ x: rnd() * VW, y: 190 + rnd() * 60, c: ['#ff9db0', '#ffd26a', '#c9a2ff', '#fff'][(rnd() * 4) | 0], s: rnd() < 0.3 ? 3 : 2 });
+  })();
 
+  // ---- Draw ----
   function drawSky(t) {
-    var bands = ['#0a1024', '#0e1530', '#121a3a', '#172043', '#1b274d', '#202e56', '#263561', '#2b3a68'];
-    var bh = VH / bands.length;
-    for (var i = 0; i < bands.length; i++) { g.fillStyle = bands[i]; g.fillRect(0, i * bh, VW, Math.ceil(bh)); }
-    for (var s = 0; s < stars.length; s++) {
-      var st = stars[s];
-      var tw = 0.3 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.6 + st[3]));
-      g.fillStyle = 'rgba(222,228,255,' + tw + ')';
-      g.fillRect((st[0] - camX * 0.15) | 0, st[1], st[2], st[2]);
+    var gr = g.createLinearGradient(0, 0, 0, 150);
+    gr.addColorStop(0, '#1a1f42');
+    gr.addColorStop(0.45, '#4a2f5e');
+    gr.addColorStop(0.75, '#a14a6e');
+    gr.addColorStop(1, '#e37a7a');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, VW, 150);
+
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var tw = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 1.4 + st[3]));
+      g.fillStyle = 'rgba(255,240,220,' + tw + ')';
+      g.beginPath(); g.arc((st[0] - camX * 0.1) % VW, st[1], st[2], 0, 6.283); g.fill();
     }
-    g.fillStyle = '#ffe9b0';
-    g.beginPath(); g.arc(430 - camX * 0.1, 34, 13, 0, 6.283); g.fill();
-    g.fillStyle = '#e8cf92';
-    g.beginPath(); g.arc(427, 31, 3, 0, 6.283); g.fill();
+    // matahari terbenam
+    var sunX = 420 - camX * 0.06;
+    var sun = g.createRadialGradient(sunX, 108, 4, sunX, 108, 46);
+    sun.addColorStop(0, 'rgba(255,240,200,0.95)');
+    sun.addColorStop(0.5, 'rgba(255,190,140,0.55)');
+    sun.addColorStop(1, 'rgba(255,170,130,0)');
+    g.fillStyle = sun;
+    g.fillRect(sunX - 50, 58, 100, 100);
+    egg(sunX, 110, 22, 14, '#ffe0b0');
+
+    // awan
+    g.fillStyle = 'rgba(255,200,190,0.18)';
+    clouds.forEach(function (c) {
+      c.x += c.sp * dtNow;
+      if (c.x > VW + 60) c.x = -60;
+      var x = c.x - camX * 0.12;
+      var y = c.y;
+      egg(x, y, 22 * c.s, 8 * c.s, 'rgba(255,210,200,0.30)');
+      egg(x - 14 * c.s, y + 4 * c.s, 12 * c.s, 6 * c.s, 'rgba(255,210,200,0.25)');
+      egg(x + 15 * c.s, y + 3 * c.s, 13 * c.s, 6 * c.s, 'rgba(255,210,200,0.25)');
+    });
+
+    // gunung jauh (parallax)
+    drawMountains(0.25, 120, '#3c2c52', 40);
+    drawMountains(0.45, 140, '#4a3560', 34);
   }
 
-  function drawTile(tx, ty) {
-    var t = tileAt(tx, ty);
-    var px = tx * TS - camX, py = ty * TS - camY;
-    if (t === 0) return;
-    if (t === 4) { g.fillStyle = '#0d1326'; g.fillRect(px, py, TS, TS); return; }
-    if (t === 3) { g.fillStyle = '#0a1024'; g.fillRect(px, py, TS, TS); return; }
-    if (t === 5) {
-      g.fillStyle = '#0d1326'; g.fillRect(px, py, TS, TS);
-      var h = hash2(tx, ty);
-      g.fillStyle = '#7a4a2e'; g.fillRect(px + 6, py + 9, 4, 7);
-      if (h < 0.5) {
-        // pohon
-        g.fillStyle = '#2a4a2e'; g.fillRect(px - 2, py + 1, 20, 8);
-        g.fillStyle = '#3c6a3c'; g.fillRect(px + 2, py - 4, 12, 7);
-        g.fillStyle = '#4c7a4c'; g.fillRect(px + 5, py - 6, 6, 4);
-      } else {
-        // pinus
-        g.fillStyle = '#1c2f22';
-        g.fillRect(px + 2, py + 2, 12, 8);
-        g.fillRect(px + 4, py - 3, 8, 6);
-        g.fillRect(px + 5, py - 6, 6, 5);
-      }
-      return;
+  function drawMountains(par, base, color, amp) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, 150);
+    for (var x = 0; x <= VW; x += 8) {
+      var wx = x + camX * par;
+      var y = base + Math.abs(Math.sin(wx * 0.012)) * amp + Math.sin(wx * 0.03) * amp * 0.4;
+      g.lineTo(x, y);
     }
-    if (t === 1) {
-      g.fillStyle = '#47883f'; g.fillRect(px, py, TS, TS);
-      g.fillStyle = '#63ad52'; g.fillRect(px, py, TS, 3);
-      var fh = hash2(tx, ty);
-      if (fh > 0.72) {
-        var cols = ['#ffd26a', '#ff8a7a', '#c9a2ff', '#e8e0c8'];
-        g.fillStyle = cols[(fh * 4) | 0];
-        g.fillRect(px + 3 + ((fh * 5) | 0), py + 4 + ((fh * 7) | 0), 2, 2);
-      }
-    } else {
-      g.fillStyle = '#c9a26d'; g.fillRect(px, py, TS, TS);
-      g.fillStyle = '#b98d5d'; g.fillRect(px, py, TS, 2);
-    }
+    g.lineTo(VW, 150);
+    g.closePath();
+    g.fill();
+    // haze tipis
+    g.fillStyle = 'rgba(160,120,170,0.10)';
+    g.fillRect(0, 130, VW, 30);
   }
 
-  function drawStone(s) {
-    var px = s.x - camX, py = s.y - camY;
-    if (px < -40 || px > VW + 40) return;
-    var p = projects.filter(function (x) { return x.id === s.id; })[0];
+  function drawMeadow() {
+    var gr = g.createLinearGradient(0, 160, 0, VH);
+    gr.addColorStop(0, '#4d8a58');
+    gr.addColorStop(0.55, '#3a6f46');
+    gr.addColorStop(1, '#2a5538');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, 150);
+    for (var x = 0; x <= VW; x += 8) {
+      var wy = x + camX;
+      var y = 150 + 18 * (0.5 + 0.5 * Math.sin(wy * 0.02)) + 6 * Math.sin(wy * 0.05);
+      g.lineTo(x, y);
+    }
+    g.lineTo(VW, VH);
+    g.lineTo(0, VH);
+    g.closePath();
+    g.fill();
+    // tepi rumput terang
+    g.strokeStyle = 'rgba(160,220,150,0.5)';
+    g.lineWidth = 3;
+    g.beginPath();
+    for (var x2 = 0; x2 <= VW; x2 += 8) {
+      var wy2 = x2 + camX;
+      var y2 = 150 + 18 * (0.5 + 0.5 * Math.sin(wy2 * 0.02)) + 6 * Math.sin(wy2 * 0.05);
+      if (x2 === 0) g.moveTo(x2, y2); else g.lineTo(x2, y2);
+    }
+    g.stroke();
+  }
+
+  function drawPath() {
+    var pts = [[-20, 214], [60, 208], [150, 212], [236, 206], [322, 212], [408, 207], [494, 211], [560, 210]];
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    // tepi gelap
+    g.strokeStyle = 'rgba(120,90,50,0.5)';
+    g.lineWidth = 20;
+    g.beginPath();
+    g.moveTo(pts[0][0] - camX, pts[0][1] - camY);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0] - camX, pts[i][1] - camY);
+    g.stroke();
+    // inti pasir
+    var gr = g.createLinearGradient(0, 0, 0, 20);
+    gr.addColorStop(0, '#d9b378');
+    gr.addColorStop(1, '#c1985f');
+    g.strokeStyle = gr;
+    g.lineWidth = 14;
+    g.beginPath();
+    g.moveTo(pts[0][0] - camX, pts[0][1] - camY);
+    for (var j = 1; j < pts.length; j++) g.lineTo(pts[j][0] - camX, pts[j][1] - camY);
+    g.stroke();
+  }
+
+  function drawFlowers() {
+    flowers.forEach(function (f) {
+      var x = (f.x - camX) % VW; if (x < 0) x += VW;
+      var y = f.y - camY;
+      if (y < 150) return;
+      g.fillStyle = f.c;
+      g.beginPath(); g.arc(x, y, f.s, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(255,255,200,0.9)';
+      g.beginPath(); g.arc(x, y, f.s * 0.4, 0, 6.283); g.fill();
+    });
+  }
+
+  function drawTree(tr) {
+    var x = tr.x - camX, y = tr.y - camY;
+    if (x < -80 || x > VW + 80) return;
+    var h = hash2(tr.x | 0, tr.y | 0);
+    // bayangan
+    egg(x, y + 12, 18, 5, 'rgba(0,0,0,0.22)');
+    // batang
+    g.fillStyle = '#6d4a33';
+    roundedRect(x - 4, y - 14, 8, 18, 3); g.fill();
+    g.fillStyle = '#7d5a40';
+    roundedRect(x - 4, y - 14, 3, 18, 2); g.fill();
+    // kanopi
+    var canopy = h > 0.5 ? ['#2f6b46', '#3c8357', '#4a9565'] : ['#275a4a', '#34705c', '#44826c'];
+    g.fillStyle = canopy[2];
+    g.beginPath(); g.arc(x, y - 26, 16, 0, 6.283); g.fill();
+    g.fillStyle = canopy[1];
+    g.beginPath(); g.arc(x - 10, y - 18, 11, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(x + 11, y - 20, 11, 0, 6.283); g.fill();
+    g.fillStyle = canopy[0];
+    g.beginPath(); g.arc(x - 2, y - 36, 12, 0, 6.283); g.fill();
+    // sorot
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.beginPath(); g.arc(x - 4, y - 40, 6, 0, 6.283); g.fill();
+  }
+
+  function drawRelic(s, t) {
+    var x = s.x - camX, y = s.y - camY;
+    if (x < -60 || x > VW + 60) return;
+    var p = projects.filter(function (q) { return q.id === s.id; })[0];
     var isDone = !!done[s.id];
-    g.fillStyle = '#333a52'; g.fillRect(px - 12, py + 6, 24, 6);
-    g.fillStyle = '#262b40'; g.fillRect(px - 12, py + 10, 24, 3);
-    g.fillStyle = '#575f7d'; g.fillRect(px - 8, py - 6, 16, 14);
-    g.fillStyle = '#6d7699'; g.fillRect(px - 8, py - 6, 16, 4);
-    g.fillStyle = isDone ? '#ffd26a' : '#a6732c';
-    g.fillRect(px - 8, py - 14, 16, 10);
-    g.fillStyle = isDone ? '#ffe9ae' : '#c9a26d';
-    g.fillRect(px - 7, py - 13, 14, 3);
+    var col = p.color;
+    var floatY = Math.sin(t * 1.6 + s.x) * 3;
+
+    // berkas cahaya
+    var beam = g.createLinearGradient(0, y - 70, 0, y + 10);
+    beam.addColorStop(0, 'rgba(255,255,255,0)');
+    beam.addColorStop(0.6, 'rgba(255,255,230,' + (isDone ? 0.22 : 0.10) + ')');
+    beam.addColorStop(1, 'rgba(255,255,230,' + (isDone ? 0.4 : 0.18) + ')');
+    g.fillStyle = beam;
+    g.beginPath();
+    g.moveTo(x - 16, y - 70); g.lineTo(x + 16, y - 70);
+    g.lineTo(x + 26, y + 8); g.lineTo(x - 26, y + 8);
+    g.closePath(); g.fill();
+
+    // platform melayang
+    egg(x, y + 8 + floatY * 0.3, 22, 6, 'rgba(20,26,50,0.55)');
+    egg(x, y + 6 + floatY * 0.3, 20, 5, 'rgba(60,70,110,0.9)');
+    egg(x, y + 6 + floatY * 0.3, 20, 3, 'rgba(90,105,150,0.9)');
+
+    // kristal
+    var cy = y - 6 + floatY;
+    var glow = g.createRadialGradient(x, cy, 2, x, cy, 30);
+    glow.addColorStop(0, 'rgba(255,255,255,' + (isDone ? 0.55 : 0.3) + ')');
+    glow.addColorStop(0.5, col + '55');
+    glow.addColorStop(1, col + '00');
+    g.fillStyle = glow;
+    g.fillRect(x - 30, cy - 30, 60, 60);
+
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(x, cy - 24);
+    g.lineTo(x + 13, cy - 6);
+    g.lineTo(x, cy + 14);
+    g.lineTo(x - 13, cy - 6);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath();
+    g.moveTo(x, cy - 24);
+    g.lineTo(x + 13, cy - 6);
+    g.lineTo(x, cy - 6);
+    g.closePath(); g.fill();
+
+    // logo aplikasi di dalam kristal
     var img = imgFor(p);
-    if (img.complete && img.naturalWidth) g.drawImage(img, px - 5, py - 5, 10, 10);
-    else { g.fillStyle = '#e8e0c8'; g.font = '5px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillText(p.mono, px, py + 2); }
-    g.fillStyle = 'rgba(10,12,22,0.85)';
-    g.fillRect(px - 18, py - 30, 36, 8);
-    g.fillStyle = isDone ? '#7ee06d' : '#98a4b8';
-    g.font = '4px "Press Start 2P", monospace';
-    g.textAlign = 'center';
-    g.fillText(p.name, px, py - 24);
-    if (isDone) { g.fillStyle = '#7ee06d'; g.fillRect(px + 9, py - 16, 4, 4); }
+    if (img.complete && img.naturalWidth) {
+      g.save();
+      g.globalAlpha = 0.95;
+      g.drawImage(img, x - 8, cy - 8, 16, 16);
+      g.restore();
+    }
+
+    // plakat nama
+    var labelW = p.name.length * 6.5 + 18;
+    g.fillStyle = 'rgba(16,20,40,0.9)';
+    roundedRect(x - labelW / 2, cy - 46, labelW, 17, 9); g.fill();
+    g.fillStyle = isDone ? '#7ee0a0' : '#ffd9a0';
+    g.font = '700 9px "Nunito", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(p.name, x, cy - 37);
+
+    if (isDone) {
+      g.fillStyle = '#7ee0a0';
+      g.font = '800 12px "Baloo 2", sans-serif';
+      g.fillText('✓', x + 4, cy - 32);
+      // kilau
+      var sp = Math.abs(Math.sin(t * 3 + s.x));
+      egg(x + 14, cy - 18, 3 * sp + 0.5, 3 * sp + 0.5, 'rgba(255,255,255,0.8)');
+    }
   }
 
   function drawGuide() {
-    var px = guide.x - camX, py = guide.y - camY;
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(px, py + 8, 10, 2);
-    g.fillStyle = '#7a4a2e'; g.fillRect(px + 1, py + 2, 8, 6);
-    g.fillStyle = '#f6c889'; g.fillRect(px + 2, py, 6, 3);
-    g.fillStyle = '#8b4a2b'; g.fillRect(px + 2, py + 2, 2, 2); g.fillRect(px + 6, py + 2, 2, 2);
-    g.fillStyle = '#3a4a8a'; g.fillRect(px + 1, py + 4, 8, 3);
+    var x = guide.x - camX, y = guide.y - camY;
+    var bob = Math.sin(tNow * 2) * 2;
+    var glow = g.createRadialGradient(x, y + bob, 2, x, y + bob, 26);
+    glow.addColorStop(0, 'rgba(255,220,170,0.5)');
+    glow.addColorStop(1, 'rgba(255,220,170,0)');
+    g.fillStyle = glow;
+    g.fillRect(x - 26, y + bob - 26, 52, 52);
+    // badan spirit
+    egg(x, y + bob, 9, 11, '#ffe3b3');
+    egg(x, y + bob, 7, 9, '#ffcf9a');
+    // mata
+    g.fillStyle = '#3a2a1c';
+    g.beginPath(); g.arc(x - 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(x + 3, y + bob - 2, 1.4, 0, 6.283); g.fill();
+    // pipi
+    egg(x - 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
+    egg(x + 5, y + bob + 2, 2, 1.2, 'rgba(255,150,140,0.4)');
+    // senyum
+    g.strokeStyle = '#6b4a30'; g.lineWidth = 1.2; g.lineCap = 'round';
+    g.beginPath(); g.arc(x, y + bob + 2, 3, 0.3, Math.PI - 0.3); g.stroke();
+    // bintang kecil
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.arc(x + 10, y + bob - 8, 1.4, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(x - 9, y + bob - 10, 1, 0, 6.283); g.fill();
   }
 
   function drawHero(t) {
     var hx = hero.x - camX, hy = hero.y - camY;
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(hx + 2, hy + 10, 8, 2);
-    var moving = keys['w'] || keys['s'] || keys['a'] || keys['d'];
-    var step, bounce, frame;
-    if (moving) {
-      step = Math.floor(hero.phase * 2.2) % 3;
-      bounce = Math.abs(Math.sin(hero.phase * 2.2)) * 1.6;
-      frame = FRAMES[step];
-      if (step !== lastStep && hero.phase > 0.5) { lastStep = step; thud(); }
+    var fx = hx + 6, fy = hy + 12;
+    var moving = keys['w'] || keys['s'] || keys['a'] || keys['d'] || (walkTarget && state === 'play');
+    var bob = moving ? Math.abs(Math.sin(t * 13)) * 1.6 : Math.sin(t * 2) * 0.7;
+    var y = fy - bob;
+    var swing = moving ? Math.sin(t * 13) : Math.sin(t * 2);
+
+    // bayangan
+    egg(fx, fy + 1, 10, 3, 'rgba(0,0,0,0.25)');
+
+    // kaki
+    var legL = swing > 0 ? 3 : -3;
+    var legR = -legL;
+    g.fillStyle = '#28304e';
+    roundedRect(fx - 4 + legL * 0.6, y - 5, 4, 5, 2); g.fill();
+    roundedRect(fx + 0 + legR * 0.6, y - 5, 4, 5, 2); g.fill();
+    // sepatu
+    g.fillStyle = '#5a3a2a';
+    roundedRect(fx - 5 + legL * 0.6, y - 2, 6, 3, 1.5); g.fill();
+    roundedRect(fx - 1 + legR * 0.6, y - 2, 6, 3, 1.5); g.fill();
+
+    // badan (jaket)
+    g.fillStyle = '#3a55a8';
+    roundedRect(fx - 7, y - 18, 14, 13, 5); g.fill();
+    // panel depan terang
+    g.fillStyle = '#4a68bf';
+    roundedRect(fx - 3, y - 18, 6, 13, 4); g.fill();
+    // hood
+    egg(fx, y - 16, 8, 4, '#35509c');
+    // lengan
+    g.fillStyle = '#35509c';
+    roundedRect(fx - 9, y - 17 + swing * 0.8, 4, 7, 2); g.fill();
+    roundedRect(fx + 5, y - 17 - swing * 0.8, 4, 7, 2); g.fill();
+    // tangan
+    egg(fx - 7, y - 10 + swing * 0.8, 2, 2, '#ffe0bd');
+    egg(fx + 7, y - 10 - swing * 0.8, 2, 2, '#ffe0bd');
+
+    // kepala
+    egg(fx, y - 24, 6.5, 6.5, '#ffe0bd');
+    // rambut
+    g.fillStyle = '#4a3226';
+    g.beginPath();
+    g.arc(fx, y - 25, 6.5, Math.PI, 0);
+    g.closePath(); g.fill();
+    // poni
+    g.fillStyle = '#5a3f30';
+    g.beginPath();
+    g.moveTo(fx - 6, y - 25);
+    g.quadraticCurveTo(fx - 4, y - 30, fx - 1, y - 27);
+    g.quadraticCurveTo(fx + 1, y - 31, fx + 3, y - 27);
+    g.quadraticCurveTo(fx + 6, y - 30, fx + 6, y - 25);
+    g.closePath(); g.fill();
+    // ahoge
+    g.strokeStyle = '#5a3f30'; g.lineWidth = 1.5; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(fx + 1, y - 30);
+    g.quadraticCurveTo(fx + 8, y - 36, fx + 4, y - 32);
+    g.stroke();
+    // mata
+    var blink = Math.sin(hero.blink * 0.7) > 0.98;
+    if (!blink) {
+      g.fillStyle = '#2a2333';
+      g.beginPath(); g.ellipse(fx - 2.5, y - 23, 1.8, 2.2, 0, 0, 6.283); g.fill();
+      g.beginPath(); g.ellipse(fx + 2.5, y - 23, 1.8, 2.2, 0, 0, 6.283); g.fill();
+      g.fillStyle = '#fff';
+      g.beginPath(); g.arc(fx - 3, y - 24, 0.6, 0, 6.283); g.fill();
+      g.beginPath(); g.arc(fx + 2, y - 24, 0.6, 0, 6.283); g.fill();
     } else {
-      step = 1; bounce = Math.sin(hero.phase * 2) * 0.6;
-      frame = FB.slice();
-      hero.blink += t;
-      if (Math.sin(hero.blink * 0.7) > 0.98) { frame[2] = '..KKKKKK..'; frame[3] = '..KSSSSK..'; }
+      g.strokeStyle = '#2a2333'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(fx - 4, y - 23); g.lineTo(fx - 1, y - 23); g.stroke();
+      g.beginPath(); g.moveTo(fx + 1, y - 23); g.lineTo(fx + 4, y - 23); g.stroke();
     }
-    for (var r = 0; r < frame.length; r++) {
-      var row = frame[r];
-      for (var c = 0; c < row.length; c++) {
-        var ch = row[c];
-        if (ch === '.') continue;
-        var col = C[ch]; if (!col) continue;
-        var dx = hero.dir > 0 ? c : row.length - 1 - c;
-        g.fillStyle = col;
-        g.fillRect(hx + dx, hy + r - bounce, 1, 1);
-      }
-    }
+    // pipi
+    egg(fx - 5, y - 20, 2, 1.2, 'rgba(255,150,140,0.45)');
+    egg(fx + 5, y - 20, 2, 1.2, 'rgba(255,150,140,0.45)');
+    // mulut
+    g.strokeStyle = '#a06040'; g.lineWidth = 1; g.lineCap = 'round';
+    g.beginPath(); g.arc(fx, y - 18, 1.6, 0.6, Math.PI - 0.6); g.stroke();
   }
 
   function drawFireflies(t) {
     for (var i = 0; i < fireflies.length; i++) {
       var f = fireflies[i];
       var ang = t * f.sp + f.a;
-      var x = f.x + Math.cos(ang) * f.r * 0.5 - camX * 0.5;
-      var y = f.y + Math.sin(ang * 1.3) * f.r * 0.4 - camY * 0.5;
-      var glow = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 3 + f.ph));
-      g.fillStyle = 'rgba(180,255,140,' + glow + ')';
-      g.fillRect(x | 0, y | 0, 2, 2);
+      var x = (f.x + Math.cos(ang) * f.r * 0.5 - camX * 0.4) % VW; if (x < 0) x += VW;
+      var y = f.y + Math.sin(ang * 1.3) * f.r * 0.4 - camY * 0.4;
+      var glow = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 3 + f.ph));
+      g.fillStyle = 'rgba(190,255,160,' + glow + ')';
+      g.beginPath(); g.arc(x, y, 2, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(190,255,160,' + glow * 0.3 + ')';
+      g.beginPath(); g.arc(x, y, 5, 0, 6.283); g.fill();
     }
   }
 
   function nearPrompt(px, py) {
     var dx = hero.x - px, dy = hero.y - py;
-    return Math.sqrt(dx * dx + dy * dy) < 28;
+    return Math.sqrt(dx * dx + dy * dy) < 30;
   }
 
   function drawPrompt(t) {
     if (state !== 'play' && state !== 'intro') return;
     if (dlg.classList.contains('open') || finaleEl.classList.contains('open')) return;
     if (nearPrompt(guide.x, guide.y)) {
-      g.fillStyle = 'rgba(255,210,106,' + (0.4 + 0.4 * Math.sin(t * 3)) + ')';
-      g.font = '5px "Press Start 2P", monospace';
-      g.textAlign = 'center';
-      g.fillText('TEKAN E — BERBICARA DENGAN MAXODUS', guide.x - camX, guide.y - camY - 34);
+      var x = guide.x - camX, y = guide.y - camY - 40;
+      var w = 200;
+      g.fillStyle = 'rgba(16,20,40,0.9)';
+      roundedRect(x - w / 2, y - 12, w, 24, 12); g.fill();
+      g.fillStyle = '#ffd9a0';
+      g.font = '700 11px "Nunito", sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('Tekan E — bicara dengan Maxodus', x, y);
     }
   }
 
@@ -571,7 +805,7 @@
       crackle();
       showDialog([
         { name: 'MAXODUS', text: 'Salam, petualang.\nAku membangun enam mesin untuk Windows.', actions: null },
-        { name: 'MAXODUS', text: 'Dunia ini menyimpan ketiap karya dalam MESIN stasiun.\nTelusuri, temukan semuanya, perbaiki masing-masing.', actions: null },
+        { name: 'MAXODUS', text: 'Dunia ini menyimpan tiap karya dalam MESIN stasiun.\nTelusuri, temukan semuanya, perbaiki masing-masing.', actions: null },
         { name: 'MAXODUS', text: 'Bila keenam mesin kembali menyala, Ruang Kendali terbuka.\nGunakan WASD / panah / D-pad untuk berjalan.', actions: [
           { label: 'MULAI', primary: true, cb: function () { state = 'play'; } },
           { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
@@ -582,7 +816,7 @@
     var found = null;
     for (var i = 0; i < questStones.length; i++) {
       var s = questStones[i];
-      if (Math.abs(hero.x - s.x) < 22 && Math.abs(hero.y - s.y) < 22) { found = s; break; }
+      if (Math.abs(hero.x - s.x) < 24 && Math.abs(hero.y - s.y) < 24) { found = s; break; }
     }
     if (!found) return;
     crackle();
@@ -621,20 +855,19 @@
     again.addEventListener('click', function () {
       done = {}; saveProgress(); updateQuestUI();
       finaleEl.classList.remove('open'); finaleEl.setAttribute('aria-hidden', 'true');
-      state = 'play'; hero.x = SPAWN.x; hero.y = SPAWN.y;
+      state = 'play'; hero.x = SPAWN.x; hero.y = SPAWN.y; walkTarget = null;
     });
     finaleActions.appendChild(gh); finaleActions.appendChild(again);
     finaleEl.classList.add('open'); finaleEl.setAttribute('aria-hidden', 'false');
   }
 
-  // ---- Move (per-tick) ----
+  // ---- Move ----
   function move(dt) {
     var dx = 0, dy = 0;
     if (keys['w']) dy -= 1;
     if (keys['s']) dy += 1;
     if (keys['a']) dx -= 1;
     if (keys['d']) dx += 1;
-    // auto-walk ke target sentuh
     if (!dx && !dy && walkTarget && state === 'play') {
       var ax = walkTarget.x - hero.x, ay = walkTarget.y - hero.y;
       var d = Math.sqrt(ax * ax + ay * ay);
@@ -643,27 +876,23 @@
     if (dx || dy) {
       var len = Math.sqrt(dx * dx + dy * dy);
       dx /= len; dy /= len;
-      var speed = 70;
+      var speed = 75;
       var nx = hero.x + dx * speed * dt;
       var ny = hero.y + dy * speed * dt;
       var l = Math.floor((nx + 2) / TS), r = Math.floor((nx + HEROW - 2) / TS);
       var t = Math.floor((hero.y + 2) / TS), b = Math.floor((hero.y + HEROH - 2) / TS);
-      var blockX = solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b);
-      if (!blockX) hero.x = nx;
+      if (!(solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b))) hero.x = nx;
       l = Math.floor((hero.x + 2) / TS); r = Math.floor((hero.x + HEROW - 2) / TS);
       t = Math.floor((ny + 2) / TS); b = Math.floor((ny + HEROH - 2) / TS);
-      var blockY = solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b);
-      if (!blockY) hero.y = ny;
+      if (!(solid(l, t) || solid(l, b) || solid(r, t) || solid(r, b))) hero.y = ny;
       if (dx > 0.01) hero.dir = 1; else if (dx < -0.01) hero.dir = -1;
       if (dy !== 0 && Math.abs(dy) > Math.abs(dx)) hero.dir = dy > 0 ? 1 : -1;
       hero.phase += dt * 6;
-      lastStep = -1;
     } else {
       hero.phase += dt * 0.5;
     }
-    // clamp dlm map
-    hero.x = Math.max(16, Math.min(hero.x, COLS * TS - 26));
-    hero.y = Math.max(16, Math.min(hero.y, ROWS * TS - 20));
+    hero.x = Math.max(20, Math.min(hero.x, COLS * TS - 32));
+    hero.y = Math.max(20, Math.min(hero.y, ROWS * TS - 24));
   }
 
   // ---- Frame ----
@@ -673,23 +902,23 @@
     last = ts;
     tNow = t; dtNow = dt;
 
-    if (state === 'play') move(dt);
+    if (state === 'play') {
+      move(dt);
+      hero.blink += dt;
+    }
 
     camX = Math.max(0, Math.min(hero.x - 250, COLS * TS - VW));
     camY = Math.max(0, Math.min(hero.y - 135, ROWS * TS - VH));
 
     drawSky(t);
-    var tx0 = Math.max(0, Math.floor(camX / TS));
-    var ty0 = Math.max(0, Math.floor(camY / TS));
-    var tx1 = Math.min(COLS - 1, tx0 + Math.ceil(VW / TS) + 1);
-    var ty1 = Math.min(ROWS - 1, ty0 + Math.ceil(VH / TS) + 1);
-    for (var ty = ty0; ty <= ty1; ty++)
-      for (var tx = tx0; tx <= tx1; tx++)
-        drawTile(tx, ty);
-    drawFireflies(t);
-    questStones.forEach(drawStone);
+    drawMeadow();
+    drawPath();
+    drawFlowers();
+    treeList.forEach(drawTree);
+    questStones.forEach(function (s) { drawRelic(s, t); });
     drawGuide();
     drawHero(t);
+    drawFireflies(t);
     drawPrompt(t);
 
     requestAnimationFrame(frame);
@@ -708,7 +937,7 @@
     ]);
   }
 
-  // ---- Init: fallback + quest UI ----
+  // ---- Init ----
   var fallbackGrid = $('fallback-grid');
   if (fallbackGrid) {
     projects.forEach(function (p) {
@@ -739,11 +968,10 @@
     fallback.hidden = false;
   }
 
-  // auto-finale ketika semua selesai
-  var _originally = projects.length;
+  // auto-finale
   var _finaleFired = false;
   (function watch() {
-    if (!_finaleFired && completed === _originally && state !== 'boot') {
+    if (!_finaleFired && completed === projects.length && state !== 'boot') {
       _finaleFired = true;
       finale();
       return;
