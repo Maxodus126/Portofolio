@@ -48,6 +48,7 @@
       tags: ['Spotify', 'Tool', 'Plugin']
     },
     {
+<<<<<<< HEAD
       id: 'p-taskbar',
       name: 'Taskbar Glass',
       lang: 'Rust',
@@ -55,6 +56,15 @@
       site: 'https://maxodus126.github.io/Portofolio/taskbar/',
       img: 'assets/img/taskbarglass-dock.png',
       tags: ['Dock', 'Rust', 'Windows']
+=======
+      id: 'p-lyra',
+      name: 'Lyra',
+      lang: 'Rust',
+      desc: 'Pemutar musik offline-first untuk desktop Windows dan Android. Streaming YouTube, impor playlist, lirik, equalizer — tanpa iklan dan tanpa akun.',
+      site: 'https://maxodus126.github.io/Lyra-Music/',
+      img: 'assets/img/logo-lyra.png',
+      tags: ['Musik', 'Rust', 'Tauri']
+>>>>>>> 0664a771204cbf0d2f10a272170b6856f08d9c97
     }
   ];
 
