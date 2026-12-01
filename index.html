@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Maxodus — petualangan anime interaktif melalui 6 aplikasi software Windows: WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, Lyra." />
+  <meta name="description" content="Maxodus — game pixel jelajah 6 proyek software Windows: WIN MAC, AllSense Control, 9Router Controller Pro, Spotifast, Taskbar Glass, Lyra." />
   <meta name="author" content="Maxodus" />
-  <meta name="theme-color" content="#101528" />
-  <title>Maxodus | 3D Quest</title>
+  <meta name="theme-color" content="#0c0f1c" />
+  <title>Maxodus | Pixel Quest</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffb02e'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='700' text-anchor='middle' fill='%23120f08'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffb02e'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='700' text-anchor='middle' fill='%23120f08'%3EM%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
   <noscript>
     <style>#loader{display:none!important}.fallback{display:block!important}</style>
   </noscript>
 </head>
 <body>
-  <!-- 3D world -->
   <div id="world" aria-hidden="true">
-    <div id="stage"></div>
+    <canvas id="game" width="640" height="360"></canvas>
+    <div id="scan" aria-hidden="true"></div>
   </div>
 
   <div id="loader" class="loader">
@@ -32,86 +32,35 @@
   </div>
 
   <header id="hud">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>MAXODUS<span id="ver" class="ver">v20</span></div>
+    <div class="brand"><span class="brand-dot"></span>MAXODUS<span id="ver" class="ver">v21</span></div>
     <div class="hud-actions">
-      <span id="quest-count" class="chip quest-chip" role="status" aria-label="Progress quest">0/6</span>
-      <button id="btn-quest" class="chip" type="button" aria-expanded="false" aria-controls="panel-quest">QUEST</button>
-      <button id="btn-site" class="chip" type="button" aria-expanded="false" aria-controls="panel-site">PROYEK</button>
+      <span id="quest-count" class="chip quest-chip">0/6</span>
       <button id="btn-help" class="chip icon-chip" type="button" aria-label="Bantuan">?</button>
       <button id="btn-music" class="chip icon-chip" type="button" aria-pressed="false" aria-label="Musik latar">♫</button>
       <a class="chip" href="https://github.com/Maxodus126" target="_blank" rel="noopener">GITHUB</a>
     </div>
   </header>
 
-  <!-- Quest log -->
-  <aside id="panel-quest" class="panel" aria-hidden="true" aria-label="Log quest">
-    <div class="panel-head">
-      <h2>Log Quest</h2>
-      <button class="close" data-close="panel-quest" type="button" aria-label="Tutup log">✕</button>
-    </div>
-    <div class="panel-body" id="quest-list"></div>
-    <div class="panel-foot" id="quest-hint">Perbaiki semua mesin untuk membuka Ruang Kendali.</div>
-  </aside>
+  <div id="objective" class="objective"><span id="objective-text"></span></div>
 
-  <!-- Akses cepat proyek github.io -->
-  <aside id="panel-site" class="panel" aria-hidden="true" aria-label="Daftar proyek">
-    <div class="panel-head">
-      <h2>Proyek GitHub</h2>
-      <button class="close" data-close="panel-site" type="button" aria-label="Tutup">✕</button>
-    </div>
-    <div class="panel-body" id="site-list"></div>
-    <div class="panel-foot">Klik untuk membuka situs live tiap proyek.</div>
-  </aside>
-
-  <!-- Story detail -->
-  <aside id="panel-story" class="panel panel-center" aria-hidden="true" aria-label="Detail proyek">
-    <div class="panel-head">
-      <h2 id="story-title">Proyek</h2>
-      <button class="close" data-close="panel-story" type="button" aria-label="Tutup detail">✕</button>
-    </div>
-    <div class="panel-body" id="story-body"></div>
-  </aside>
-
-  <!-- Kontrol sentuh -->
-  <div id="touchpad" aria-hidden="true">
-    <button data-k="w" type="button" aria-label="Atas">▲</button>
-    <button data-k="a" type="button" aria-label="Kiri">◀</button>
-    <button data-k="d" type="button" aria-label="Kanan">▶</button>
-    <button data-k="s" type="button" aria-label="Bawah">▼</button>
-  </div>
-
-  <!-- Objective -->
-  <div id="objective" class="objective" aria-hidden="false"><span id="objective-text"></span></div>
-
-  <!-- Kompas -->
-  <div id="compass" class="compass" aria-hidden="true">
-    <div class="c-glow"></div>
-    <div class="c-arrow"></div>
-  </div>
-
-  <!-- Tutorial overlay -->
   <div id="tutorial" class="tutorial" aria-hidden="true">
     <div class="tutorial-box">
       <h3>Cara Bermain</h3>
-      <p><b>WASD / Panah / D-pad</b> — berjalan</p>
-      <p><b>Klik layar / sentuh</b> — berjalan ke titik itu</p>
-      <p><b>Seret layar</b> — putar kamera</p>
-      <p><b>Space</b> — lompat</p>
-      <p><b>E</b> — berbicara / memeriksa</p>
-      <p><b>Panah terang</b> — arah tujuan bab berikutnya</p>
-      <p>Ikuti <b>jalan cahaya</b> & jelajahi tiap <b>mesin</b>.</p>
+      <p><b>A / D atau panah</b> — berjalan</p>
+      <p><b>Klik / seret / sentuh</b> — berjalan ke titik itu</p>
+      <p><b>E</b> — periksa papan kayu</p>
+      <p>Jelajahi & perbaiki <b>6 mesin</b>. Gerbang di ujung terbuka setelah semua selesai.</p>
       <button id="btn-tut-close" class="btn primary">MULAI</button>
     </div>
   </div>
 
-  <!-- Kartu penjelasan proyek -->
   <div id="proj-card" class="proj-card" aria-hidden="true">
-    <div class="proj-box">
+    <div class="proj-box wood">
       <div class="proj-head">
         <div><span class="proj-kicker" id="proj-kicker"></span><h3 id="proj-name"></h3></div>
-        <button class="close" data-close="proj-card" type="button" aria-label="Tutup">✕</button>
+        <button class="close" id="proj-x" type="button" aria-label="Tutup">✕</button>
       </div>
-      <p id="proj-blurb" class="proj-blurb"></p>
+      <div class="proj-blurb" id="proj-blurb"></div>
       <div class="proj-tags" id="proj-tags"></div>
       <div class="proj-actions">
         <button id="proj-story" class="btn primary">CERITA LENGKAP</button>
@@ -120,18 +69,8 @@
     </div>
   </div>
 
-  <!-- Status render -->
-  <div id="stat" class="stat-line" aria-hidden="true"></div>
-
-  <!-- Tombol aksi -->
   <button id="action-btn" class="action-btn" type="button" hidden>E</button>
 
-  <!-- Prompt interaksi -->
-  <div id="prompt" class="prompt" aria-hidden="true" hidden>
-    <span id="prompt-text">Tekan E</span>
-  </div>
-
-  <!-- Dialog -->
   <div id="dlg" class="dlg" aria-hidden="true">
     <div class="dlg-box">
       <div class="dlg-head"><span id="dlg-name" class="dlg-name">?</span><span class="dlg-cont">&darr;</span></div>
@@ -140,19 +79,24 @@
     </div>
   </div>
 
-  <!-- Finale -->
   <div id="finale" class="finale" aria-hidden="true">
     <h2>RUANG KENDALI</h2>
     <p id="finale-text"></p>
     <div class="finale-actions" id="finale-actions"></div>
   </div>
 
-  <!-- Fallback untuk browser tanpa canvas/JS -->
+  <div id="touchpad" aria-hidden="true">
+    <button data-k="a" type="button" aria-label="Kiri">◀</button>
+    <button data-k="d" type="button" aria-label="Kanan">▶</button>
+  </div>
+
+  <div id="stat" class="stat-line" aria-hidden="true"></div>
+
   <section id="fallback" class="fallback" hidden>
     <h2>Stasiun Proyek</h2>
-    <p class="fallback-note" id="fb-note">World 3D belum bisa dimuat.</p>
+    <p class="fallback-note" id="fb-note">Game tidak dapat dimuat.</p>
     <div class="fallback-actions">
-      <button id="fb-retry" class="btn primary" type="button">COBA LAGI 3D</button>
+      <button id="fb-retry" class="btn primary" type="button">COBA LAGI</button>
       <button id="fb-copy" class="btn ghost" type="button">Salin Status</button>
     </div>
     <div class="fallback-list">
@@ -165,7 +109,6 @@
     </div>
   </section>
 
-  <script src="js/vendor/three.min.js"></script>
-  <script src="js/main.js?v=16"></script>
+  <script src="js/main.js?v=21"></script>
 </body>
 </html>
