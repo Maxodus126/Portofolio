@@ -555,7 +555,7 @@
   }
   function drawHero(t) {
     var x = hero.x - camX;
-    var moving = keys.left || keys.right || (walkTarget !== null && Math.abs(walkTarget - hero.x) > 3);
+    var moving = keys.left || keys.right || keys.a || keys.d || (walkTarget !== null && Math.abs(walkTarget - hero.x) > 3);
     var frame, bounce;
     if (moving) {
       var step = Math.floor(hero.phase * 2.2) % 3;
@@ -632,8 +632,8 @@
 
     if (state === 'play') {
       var dir = 0;
-      if (keys.left) dir -= 1;
-      if (keys.right) dir += 1;
+      if (keys.left || keys.a) dir -= 1;
+      if (keys.right || keys.d) dir += 1;
       if (dir === 0 && walkTarget !== null) {
         var d = walkTarget - hero.x;
         if (Math.abs(d) > 3) dir = d > 0 ? 1 : -1; else walkTarget = null;
