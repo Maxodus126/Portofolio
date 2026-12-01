@@ -56,6 +56,50 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .objective .obj-done { color: var(--green); }
 
+/* ---------- Kompas ---------- */
+#compass {
+  position: fixed; left: 50%; top: 58%; z-index: 24;
+  width: 52px; height: 52px; margin-left: -26px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+}
+#compass.visible { opacity: 1; }
+#compass .c-arrow {
+  width: 0; height: 0; margin: 0 auto;
+  border-left: 10px solid transparent; border-right: 10px solid transparent;
+  border-bottom: 20px solid #9fe8ff;
+  filter: drop-shadow(0 0 8px rgba(159,232,255,.9));
+  position: relative; top: 26px;
+}
+#compass .c-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(159,232,255,.25), transparent 70%);
+  border-radius: 50%;
+}
+
+/* ---------- Tutorial ---------- */
+.tutorial {
+  position: fixed; inset: 0; z-index: 55;
+  display: grid; place-items: center;
+  background: rgba(8, 10, 22, .72);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+}
+.tutorial.visible { opacity: 1; pointer-events: auto; }
+.tutorial-box {
+  width: min(440px, calc(100vw - 40px));
+  background: var(--panel);
+  border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  padding: 26px 28px 22px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.tutorial-box h3 { font-family: var(--head); font-size: 20px; color: var(--accent); }
+.tutorial-box p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.tutorial-box b { color: var(--text); }
+.tutorial-box .btn { margin-top: 6px; }
+
 /* ---------- Prompt interaksi ---------- */
 .prompt {
   position: fixed; left: 50%; top: 62%; z-index: 26;

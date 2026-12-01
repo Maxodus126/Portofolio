@@ -47,6 +47,16 @@
 
   function logoUrl(p) { return 'assets/img/orb-' + p.id + '.png'; }
 
+  // Narasi Maxodus saat menemukan tiap mesin
+  var EXPLAIN = {
+    winmac: 'Mesin pertama — dock yang meniru macOS, mengambang di atas Windows 11.\nWajah paling pertama dunia ini. Murni Rust, tanpa sisipan Explorer.',
+    allsense: 'Panel kendali daya: kecerahan, volume, dan power mode dalam satu tempat.\nTanpa admin, tanpa driver vendor — ringan dan bersih.',
+    '9router': 'Sebuah konsol raksasa mengendalikan 9router.\nStart, stop, dan status real-time dalam satu jendela.',
+    spotifast: 'Marketplace untuk mempercantik Spotify dari dalam.\nTema, extension, dan snippet tanpa harus keluar aplikasi.',
+    taskbar: 'Kaca cair dengan refraksi wallpaper live, bukan sekadar blur.\nDock masa depan untuk Windows 10/11.',
+    lyra: 'Pemutar musik offline-first — streaming tanpa iklan.\nSetia menemani walau tanpa sinyal.'
+  };
+
   // ---- DOM ----
   function $(id) { return document.getElementById(id); }
   var loader = $('loader'), loaderPct = $('loader-pct');
@@ -57,6 +67,8 @@
   var storyPanel = $('panel-story'), storyTitle = $('story-title'), storyBody = $('story-body');
   var promptEl = $('prompt'), promptText = $('prompt-text');
   var objectiveEl = $('objective'), objectiveText = $('objective-text');
+  var tutorialEl = $('tutorial'), btnHelp = $('btn-help'), btnTutClose = $('btn-tut-close'), compassEl = $('compass');
+  var compassArrow = compassEl ? compassEl.querySelector('.c-arrow') : null;
 
   // ---- State ----
   var STORAGE_KEY = 'maxodus-quest-v1';
@@ -295,6 +307,21 @@
       b.addEventListener('pointercancel', function () { keys[k] = false; });
     });
   }
+
+  // ---- Tutorial ----
+  function showTutorial() {
+    tutorialEl.classList.add('visible');
+    tutorialEl.setAttribute('aria-hidden', 'false');
+  }
+  function hideTutorial() {
+    tutorialEl.classList.remove('visible');
+    tutorialEl.setAttribute('aria-hidden', 'true');
+  }
+  btnTutClose.addEventListener('click', hideTutorial);
+  btnHelp.addEventListener('click', function () {
+    if (tutorialEl.classList.contains('visible')) hideTutorial(); else showTutorial();
+  });
+  function startPlay() { state = 'play'; walkTarget = null; showTutorial(); }
 
   btnQuest.addEventListener('click', function () {
     var open = $('panel-quest').classList.contains('open');
@@ -605,7 +632,7 @@
         { name: 'RIKA', text: '…Gremlin? Bukannya itu makhluk iseng yang suka merusak mesin?', actions: null },
         { name: 'MAXODUS', text: 'Enam mesin mati. Ikuti jalan cahaya ini — tiap mesin satu bab.\nSelelesai satu, bab berikutnya terbuka.', actions: null },
         { name: 'MAXODUS', text: 'Saat keenam mesin menyala, gerbang Ruang Kendali di pusat akan terbuka.\nGunakan WASD / panah / D-pad.', actions: [
-          { label: 'MULAI', primary: true, cb: function () { state = 'play'; walkTarget = null; } },
+          { label: 'MULAI', primary: true, cb: startPlay },
           { label: 'LIHAT QUEST', cb: function () { updateQuestUI(); openPanel($('panel-quest')); } }
         ] }
       ]);
@@ -630,6 +657,7 @@
       ] }]);
     } else {
       showDialog([
+        { name: 'MAXODUS', text: 'Bab ' + (ai + 1) + ' — ' + p.name + '.\n' + (EXPLAIN[p.id] || p.scene), actions: null },
         { name: 'BAB ' + (ai + 1) + ' · ' + p.name, text: p.scene, actions: null },
         { name: 'RIKA', text: 'Mesin ' + p.name + ' mulai berdengung lagi.\nAku perlu membaca kisahnya untuk menyalakan intinya.', actions: [
           { label: 'BACA KISAH', primary: true, cb: function () { openStory(p); } },
@@ -670,6 +698,7 @@
   var clock = new THREE.Clock();
   var moveSpeed = 5;
   var phase = 0;
+  var heading = 0;
   var blinkTimer = 0;
 
   function updateObjective() {
@@ -682,6 +711,33 @@
       objectiveEl.classList.add('obj-done');
     }
   }
+  function updateCompass() {
+    if (!compassEl) return;
+    if (state !== 'play' || dlg.classList.contains('open') || finaleEl.classList.contains('open')) {
+      compassEl.classList.remove('visible');
+      return;
+    }
+    var ai = activeIndex();
+    var tx, tz;
+    if (ai >= 0) { tx = RELIC_SPOTS[ai].x; tz = RELIC_SPOTS[ai].z; }
+    else { tx = GATE_SPOT.x; tz = GATE_SPOT.z; }
+    camera.updateMatrixWorld();
+    var v = new THREE.Vector3(tx, 1, tz).project(camera);
+    var w = window.innerWidth, h = window.innerHeight;
+    var cx = w / 2, cy = h * 0.58;
+    var sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
+    var dx = sx - cx, dy = sy - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 70) { compassEl.classList.remove('visible'); return; }
+    var radius = Math.min(w, h) * 0.34;
+    var ux = dx / dist, uy = dy / dist;
+    var ang = Math.atan2(dy, dx) * (180 / Math.PI);
+    compassEl.style.left = (cx + ux * radius) + 'px';
+    compassEl.style.top = (cy + uy * radius) + 'px';
+    compassEl.style.transform = 'translate(-50%,-50%) rotate(' + (ang + 90) + 'deg)';
+    compassEl.classList.add('visible');
+  }
+
   function updatePrompt() {
     var show = false, txt = '';
     if (state === 'play' && !dlg.classList.contains('open')) {
@@ -722,7 +778,7 @@
       }
       if (!blocked) playerPos.set(nx, 0, nz);
       phase += dt * 9;
-      var heading = Math.atan2(dx, dz);
+      heading = Math.atan2(dx, dz);
       rika.group.rotation.y = heading;
     } else {
       phase = 0;
@@ -776,6 +832,7 @@
 
     updateObjective();
     updatePrompt();
+    updateCompass();
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(tick);
