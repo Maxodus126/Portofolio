@@ -48,15 +48,15 @@
       tags: ['Spotify', 'Tool', 'Plugin']
     },
     {
-<<<<<<< HEAD
       id: 'p-taskbar',
       name: 'Taskbar Glass',
       lang: 'Rust',
       desc: 'Dock liquid-glass untuk Windows 10/11. Refraksi wallpaper live, tidak cuma blur. Widget AI, musik, kalender, dan sistem.',
-      site: 'https://maxodus126.github.io/Portofolio/taskbar/',
+      site: 'https://maxodus126.github.io/Taskbar-Glass/',
       img: 'assets/img/taskbarglass-dock.png',
       tags: ['Dock', 'Rust', 'Windows']
-=======
+    },
+    {
       id: 'p-lyra',
       name: 'Lyra',
       lang: 'Rust',
@@ -64,7 +64,6 @@
       site: 'https://maxodus126.github.io/Lyra-Music/',
       img: 'assets/img/logo-lyra.png',
       tags: ['Musik', 'Rust', 'Tauri']
->>>>>>> 0664a771204cbf0d2f10a272170b6856f08d9c97
     }
   ];
 
