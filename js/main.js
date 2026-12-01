@@ -61,7 +61,13 @@
 
   stations.forEach(function (s, i) {
     const geom = new THREE.BoxGeometry(0.3, 0.3, 0.3);
-    const mat = new THREE.MeshStandardMaterial({ map: stationTextures[s.id], roughness: 0.6, metalness: 0.3, transparent: true, opacity: 0.85 });
+    const mat = new THREE.MeshStandardMaterial({
+      map: stationTextures[s.id],
+      roughness: 0.6,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.85
+    });
     const mesh = new THREE.Mesh(geom, mat);
     const angle = (i / stations.length) * Math.PI * 2;
     const radius = 1.8;
@@ -77,11 +83,13 @@
   function animate() {
     const t = clock.getElapsedTime();
     scene.rotation.y = t * 0.0005;
+
     stations3d.forEach(function (mesh) {
       mesh.position.y = 0.25 + Math.sin(t * 0.8 + mesh.userData.offset) * 0.1;
       mesh.rotation.y = t * 0.2;
       mesh.rotation.x = Math.sin(t * 0.7 + mesh.userData.offset) * 0.1;
     });
+
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
@@ -92,7 +100,9 @@
   stations.forEach(function (s) {
     textureLoader.load(s.img, function () {
       loaded++;
-      if (loaded >= total) { loader.classList.add('done'); }
+      if (loaded >= total) {
+        loader.classList.add('done');
+      }
     });
   });
 
@@ -146,7 +156,9 @@
       -((e.clientY - rect.top) / rect.height) * 2 + 1
     ), camera);
     var hits = raycaster.intersectObjects(stations3d);
-    if (hits.length > 0) { showStory(hits[0].object.userData); }
+    if (hits.length > 0) {
+      showStory(hits[0].object.userData);
+    }
   });
 
   window.addEventListener('resize', function () {
