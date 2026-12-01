@@ -77,7 +77,7 @@
   var STORAGE_KEY = 'maxodus-quest-v1';
   var done = {};
   try { done = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { done = {}; }
-  var state = 'boot';
+  var state = 'play';
   var completed = 0;
 
   function setStat(m) { if (statEl) statEl.textContent = m; }
@@ -493,7 +493,7 @@
     ctx.fillRect(x - 3, groundY - 70, 2, 70);
     // papan
     ctx.fillStyle = '#b98d5d';
-    ctx.beginPath(); ctx.roundRect(x - 40, groundY - 116, 80, 48, 6); ctx.fill();
+    ctx.fillRect(x - 40, groundY - 116, 80, 48);
     ctx.fillStyle = '#d9b381';
     ctx.fillRect(x - 36, groundY - 112, 72, 4);
     ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 3;
