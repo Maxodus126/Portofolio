@@ -32,7 +32,7 @@
   </div>
 
   <header id="hud">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>MAXODUS<span id="ver" class="ver">v19</span></div>
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>MAXODUS<span id="ver" class="ver">v20</span></div>
     <div class="hud-actions">
       <span id="quest-count" class="chip quest-chip" role="status" aria-label="Progress quest">0/6</span>
       <button id="btn-quest" class="chip" type="button" aria-expanded="false" aria-controls="panel-quest">QUEST</button>
@@ -150,7 +150,11 @@
   <!-- Fallback untuk browser tanpa canvas/JS -->
   <section id="fallback" class="fallback" hidden>
     <h2>Stasiun Proyek</h2>
-    <p class="fallback-note">World 3D belum bisa dimuat. Akses proyek di bawah:</p>
+    <p class="fallback-note" id="fb-note">World 3D belum bisa dimuat.</p>
+    <div class="fallback-actions">
+      <button id="fb-retry" class="btn primary" type="button">COBA LAGI 3D</button>
+      <button id="fb-copy" class="btn ghost" type="button">Salin Status</button>
+    </div>
     <div class="fallback-list">
       <a href="https://maxodus126.github.io/WinMac/" target="_blank" rel="noopener"><span>WIN MAC</span><span class="g">Buka ↗</span></a>
       <a href="https://maxodus126.github.io/AllSense-Control/" target="_blank" rel="noopener"><span>AllSense Control</span><span class="g">Buka ↗</span></a>

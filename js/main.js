@@ -419,9 +419,12 @@
   loader.classList.add('done');
   loaderPct.textContent = '100%';
 
-  var gotoFallback = function () {
+  var gotoFallback = function (why) {
     fallback.hidden = false;
     loader.classList.add('done');
+    if (why) setStat(why);
+    var fbNote = $('fb-note');
+    if (fbNote) fbNote.textContent = 'World 3D belum bisa dimuat' + (why ? ' — ' + why : '') + '. Akses proyek di bawah:';
     try {
       if (typeof renderer !== 'undefined' && renderer && renderer.domElement && renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -429,13 +432,21 @@
     } catch (e) {}
   };
 
+  var btnRetry = $('fb-retry'), btnCopy = $('fb-copy');
+  if (btnRetry) btnRetry.addEventListener('click', function () { location.reload(); });
+  if (btnCopy && navigator.clipboard) {
+    btnCopy.addEventListener('click', function () {
+      var msg = 'Maxodus quest v19 — ' + (statEl ? statEl.textContent : '');
+      navigator.clipboard.writeText(msg).then(function () { btnCopy.textContent = 'Tersalin ✓'; });
+    });
+  }
+
   window.addEventListener('error', function (e) {
-    setStat('Error: ' + (e && e.message ? e.message : 'unspecified'));
-    gotoFallback();
+    gotoFallback('Error: ' + (e && e.message ? e.message : 'unspecified'));
   });
 
-  if (!stage) { setStat('Gagal: #stage tidak ada'); gotoFallback(); return; }
-  if (!window.THREE) { setStat('Gagal: Three.js tidak termuat (cek js/vendor/three.min.js)'); gotoFallback(); return; }
+  if (!stage) { gotoFallback('#stage tidak ada'); return; }
+  if (!window.THREE) { gotoFallback('Three.js tidak termuat (cek js/vendor/three.min.js)'); return; }
 
   // probe WebGL
   var webglOk = false;
@@ -443,7 +454,7 @@
     var probe = document.createElement('canvas');
     webglOk = !!(probe.getContext('webgl') || probe.getContext('experimental-webgl'));
   } catch (e) { webglOk = false; }
-  if (!webglOk) { setStat('Gagal: WebGL tidak didukung/aktif di browser'); gotoFallback(); return; }
+  if (!webglOk) { gotoFallback('WebGL tidak didukung/aktif di browser'); return; }
 
   setStat('Memulai renderer (v18)…');
 
