@@ -46,6 +46,15 @@
       site: 'https://maxodus126.github.io/Spotifast/',
       img: 'assets/img/logo-spotifast.png',
       tags: ['Spotify', 'Tool', 'Plugin']
+    },
+    {
+      id: 'p-taskbar',
+      name: 'Taskbar Glass',
+      lang: 'Rust',
+      desc: 'Dock liquid-glass untuk Windows 10/11. Refraksi wallpaper live, tidak cuma blur. Widget AI, musik, kalender, dan sistem.',
+      site: 'https://maxodus126.github.io/Portofolio/taskbar/',
+      img: 'assets/img/taskbarglass-dock.png',
+      tags: ['Dock', 'Rust', 'Windows']
     }
   ];
 
