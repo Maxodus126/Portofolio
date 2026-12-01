@@ -100,6 +100,37 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .tutorial-box b { color: var(--text); }
 .tutorial-box .btn { margin-top: 6px; }
 
+/* ---------- Kartu proyek ---------- */
+.proj-card {
+  position: fixed; inset: 0; z-index: 54;
+  display: grid; place-items: center;
+  background: rgba(8, 10, 22, .5);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+}
+.proj-card.visible { opacity: 1; pointer-events: auto; }
+.proj-box {
+  width: min(480px, calc(100vw - 40px));
+  background: var(--panel);
+  border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  padding: 20px 24px 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  transform: translateY(8px);
+  transition: transform .25s ease;
+}
+.proj-card.visible .proj-box { transform: none; }
+.proj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.proj-kicker { font-family: var(--head); font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.proj-head h3 { font-family: var(--head); font-size: 22px; color: var(--accent); }
+.proj-blurb { color: var(--text); font-size: 14.5px; line-height: 1.7; }
+.proj-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.proj-tags span {
+  font-family: var(--head); font-weight: 700; font-size: 11px; padding: 5px 12px; border-radius: 20px;
+  color: var(--muted); background: var(--panel2); border: 1px solid var(--line);
+}
+.proj-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+
 /* ---------- Prompt interaksi ---------- */
 .prompt {
   position: fixed; left: 50%; top: 62%; z-index: 26;
