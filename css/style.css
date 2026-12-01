@@ -131,6 +131,17 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .proj-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 
+/* ---------- Status render ---------- */
+.stat-line {
+  position: fixed; left: 14px; bottom: 14px; z-index: 45;
+  font-family: var(--head); font-weight: 700; font-size: 11px;
+  color: var(--muted);
+  background: rgba(13,18,38,.75);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 12px;
+  max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
 /* ---------- Tombol aksi ---------- */
 .action-btn {
   position: fixed; left: 50%; bottom: 22px; z-index: 28;

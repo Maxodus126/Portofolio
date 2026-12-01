@@ -414,9 +414,11 @@
 
   // ---- 3D scene ----
   var W = 40;
-  // sembunyikan loader sejak awal (jangan pernah gantung)
+  var statEl = $('stat');
+  function setStat(msg) { if (statEl) statEl.textContent = msg; }
   loader.classList.add('done');
   loaderPct.textContent = '100%';
+
   var gotoFallback = function () {
     fallback.hidden = false;
     loader.classList.add('done');
@@ -426,14 +428,38 @@
       }
     } catch (e) {}
   };
-  window.addEventListener('error', function () { gotoFallback(); });
-  if (!stage || !window.THREE) { gotoFallback(); return; }
 
-  var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  stage.appendChild(renderer.domElement);
+  window.addEventListener('error', function (e) {
+    setStat('Error: ' + (e && e.message ? e.message : 'unspecified'));
+    gotoFallback();
+  });
+
+  if (!stage) { setStat('Gagal: #stage tidak ada'); gotoFallback(); return; }
+  if (!window.THREE) { setStat('Gagal: Three.js tidak termuat (cek js/vendor/three.min.js)'); gotoFallback(); return; }
+
+  // probe WebGL
+  var webglOk = false;
+  try {
+    var probe = document.createElement('canvas');
+    webglOk = !!(probe.getContext('webgl') || probe.getContext('experimental-webgl'));
+  } catch (e) { webglOk = false; }
+  if (!webglOk) { setStat('Gagal: WebGL tidak didukung/aktif di browser'); gotoFallback(); return; }
+
+  setStat('Memulai renderer (v18)…');
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    stage.appendChild(renderer.domElement);
+  } catch (e) {
+    setStat('Gagal buat renderer: ' + e.message);
+    gotoFallback();
+    return;
+  }
+  setStat('Renderer OK — membangun dunia…');
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8ecdf5);
@@ -1065,6 +1091,7 @@
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(tick);
+  setStat('3D OK · three@0.149');
 
   // ---- Boot ----
   function beginIntro() {
