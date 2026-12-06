@@ -111,21 +111,27 @@ main { width: min(1180px, 92vw); margin: 0 auto; }
 .hero {
   display: grid;
   grid-template-columns: 1.05fr .95fr;
+  grid-template-areas:
+    "status  widgets"
+    "title   widgets"
+    "sub     widgets"
+    "actions widgets";
   column-gap: 48px;
-  row-gap: 0;
-  align-items: center;
+  align-items: start;
   text-align: left;
+  padding: 64px 0 20px;
 }
-.hero > .status-pill { justify-self: start; }
-.hero > h1, .hero > .hero-sub, .hero > .hero-actions { grid-column: 1; }
+.hero > .status-pill { grid-area: status; justify-self: start; }
+.hero > h1 { grid-area: title; }
+.hero > .hero-sub { grid-area: sub; }
+.hero > .hero-actions { grid-area: actions; justify-content: flex-start; }
 .hero h1 { font-size: clamp(2.8rem, 6vw, 4.6rem); }
 .hero-sub { margin: 0; max-width: 24em; }
-.hero-actions { justify-content: flex-start; }
 .widgets {
-  grid-column: 2; grid-row: 1 / span 4;
+  grid-area: widgets;
+  align-self: center;
   display: grid; gap: 14px; margin-top: 0;
   grid-template-columns: 1fr 1fr;
-  align-content: center;
 }
 .widget-lg { grid-column: span 2; }
 .status-pill {
