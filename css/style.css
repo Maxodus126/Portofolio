@@ -105,8 +105,29 @@ img { display: block; max-width: 100%; }
 .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* ---------- Hero ---------- */
-main { width: min(980px, 92vw); margin: 0 auto; }
-.hero { text-align: center; padding: 56px 0 20px; }
+main { width: min(1180px, 92vw); margin: 0 auto; }
+.hero { padding: 64px 0 20px; }
+/* Desktop: teks kiri, widget bento kanan */
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  column-gap: 48px;
+  row-gap: 0;
+  align-items: center;
+  text-align: left;
+}
+.hero > .status-pill { justify-self: start; }
+.hero > h1, .hero > .hero-sub, .hero > .hero-actions { grid-column: 1; }
+.hero h1 { font-size: clamp(2.8rem, 6vw, 4.6rem); }
+.hero-sub { margin: 0; max-width: 24em; }
+.hero-actions { justify-content: flex-start; }
+.widgets {
+  grid-column: 2; grid-row: 1 / span 4;
+  display: grid; gap: 14px; margin-top: 0;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+}
+.widget-lg { grid-column: span 2; }
 .status-pill {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: .82rem; font-weight: 600; color: var(--ink-soft);
@@ -317,7 +338,8 @@ main { width: min(980px, 92vw); margin: 0 auto; }
   -webkit-backdrop-filter: blur(30px) saturate(200%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 44px -18px rgba(15,30,60,.5);
 }
-.dock-inner { display: flex; align-items: flex-end; gap: 8px; }
+.dock-inner { display: flex; align-items: flex-end; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.dock-inner::-webkit-scrollbar { display: none; }
 .dock-app {
   display: grid; place-items: center;
   width: 54px; height: 54px; border-radius: 15px;
@@ -339,7 +361,12 @@ main { width: min(980px, 92vw); margin: 0 auto; }
 
 /* ---------- Responsif ---------- */
 @media (max-width: 760px) {
-  .widgets { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; text-align: center; padding: 44px 0 16px; row-gap: 14px; }
+  .hero h1 { font-size: clamp(2.4rem, 10vw, 3.6rem); text-align: center; }
+  .hero-sub { max-width: none; text-align: center; }
+  .hero-actions { justify-content: center; }
+  .hero > .status-pill { justify-self: center; }
+  .widgets { grid-column: auto; grid-row: auto; grid-template-columns: 1fr; }
   .widget-lg { grid-column: auto; }
   .widget { min-height: 0; padding: 20px; }
   .w-big { font-size: 3.2rem; }
