@@ -309,6 +309,7 @@ main { width: min(980px, 92vw); margin: 0 auto; }
 .dock {
   position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
   z-index: 90; padding: 10px;
+  max-width: calc(100vw - 24px);
   border-radius: 26px;
   background: rgba(255,255,255,.55);
   border: 1px solid var(--stroke);
