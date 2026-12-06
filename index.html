@@ -71,37 +71,37 @@
         <p>Ketuk ikon untuk membuka situs proyek.</p>
       </div>
       <div class="app-grid">
-        <a class="app" href="https://maxodus126.github.io/WinMac/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Dock ala macOS dan bar menu untuk Windows 11, ditulis dari nol di atas Win32." href="https://maxodus126.github.io/WinMac/" target="_blank" rel="noopener">
           <span class="app-icon"><img src="assets/img/orb-winmac.png" alt="" /></span>
           <span class="app-name">WIN MAC</span>
           <span class="app-meta">Rust · Windows</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/AllSense-Control/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Panel kendali daya laptop: kecerahan, volume, mode, dan hotkey global." href="https://maxodus126.github.io/AllSense-Control/" target="_blank" rel="noopener">
           <span class="app-icon plain"><img src="assets/img/orb-allsense.png" alt="" /></span>
           <span class="app-name">AllSense</span>
           <span class="app-meta">C# · Windows</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/9router-controller/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Manager GUI untuk 9router: start, stop, dan monitoring real-time dalam satu jendela." href="https://maxodus126.github.io/9router-controller/" target="_blank" rel="noopener">
           <span class="app-icon plain"><img src="assets/img/orb-9router.png" alt="" /></span>
           <span class="app-name">9Router</span>
           <span class="app-meta">Python · GUI</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/Spotifast/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Marketplace tema dan extension yang bisa dipasang langsung dari dalam aplikasi Spotify." href="https://maxodus126.github.io/Spotifast/" target="_blank" rel="noopener">
           <span class="app-icon plain"><img src="assets/img/orb-spotifast.png" alt="" /></span>
           <span class="app-name">Spotifast</span>
           <span class="app-meta">TypeScript · Plugin</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/Taskbar-Glass/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Dock liquid-glass dengan refraksi wallpaper live, lengkap dengan widget." href="https://maxodus126.github.io/Taskbar-Glass/" target="_blank" rel="noopener">
           <span class="app-icon"><img src="assets/img/orb-taskbar.png" alt="" /></span>
           <span class="app-name">Taskbar Glass</span>
           <span class="app-meta">Rust · Windows</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/Lyra-Music/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Pemutar musik offline-first untuk Windows dan Android, tanpa iklan dan tanpa akun." href="https://maxodus126.github.io/Lyra-Music/" target="_blank" rel="noopener">
           <span class="app-icon plain"><img src="assets/img/orb-lyra.png" alt="" /></span>
           <span class="app-name">Lyra</span>
           <span class="app-meta">Rust · Tauri</span>
         </a>
-        <a class="app" href="https://maxodus126.github.io/Ruina-App/" target="_blank" rel="noopener">
+        <a class="app" data-desc="Music player Android modern: Material 3, lirik sinkron, dan Pro Audio Lab. Tanpa iklan, tanpa akun." href="https://maxodus126.github.io/Ruina-App/" target="_blank" rel="noopener">
           <span class="app-icon"><img src="assets/img/orb-ruina.png" alt="" /></span>
           <span class="app-name">Ruina Music</span>
           <span class="app-meta">Kotlin · Android</span>
@@ -132,6 +132,15 @@
         <a class="btn btn-primary" href="https://github.com/Maxodus126" target="_blank" rel="noopener">Kunjungi GitHub</a>
       </div>
     </section>
+
+    <section class="bottom-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="sheet-title">Nama</h2>
+      <p class="sheet-desc">Deskripsi</p>
+      <a class="sheet-btn" href="#" target="_blank" rel="noopener">Buka situs proyek</a>
+      <button class="sheet-close" aria-label="Tutup">Tutup</button>
+    </section>
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
   </main>
 
   <footer class="site-footer">
