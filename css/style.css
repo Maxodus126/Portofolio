@@ -339,8 +339,11 @@ main { width: min(980px, 92vw); margin: 0 auto; }
 
 /* ---------- Responsif ---------- */
 @media (max-width: 760px) {
-  .widgets { grid-template-columns: 1fr 1fr; }
-  .widget-lg { grid-column: span 2; }
+  .widgets { grid-template-columns: 1fr; }
+  .widget-lg { grid-column: auto; }
+  .widget { min-height: 0; padding: 20px; }
+  .w-big { font-size: 3.2rem; }
+  .w-mid { font-size: 1.15rem; }
   .app-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 640px) {
@@ -365,9 +368,12 @@ main { width: min(980px, 92vw); margin: 0 auto; }
   .app-icon { width: 62px; height: 62px; border-radius: 15px; }
   .app-name { font-size: .72rem; }
   .app-meta { display: none; }
-  .dock-app { width: 46px; height: 46px; border-radius: 13px; }
-  .dock-app img { border-radius: 13px; }
-  :root { --dock-safe: 96px; }
+  .dock-app { width: 40px; height: 40px; border-radius: 12px; }
+  .dock-app img { border-radius: 12px; padding: 4px; }
+  .dock-inner { gap: 5px; }
+  .dock { padding: 8px; }
+  .dock-github svg { width: 24px; height: 24px; }
+  :root { --dock-safe: 88px; }
 }
 @media (max-width: 380px) {
   .app-grid { grid-template-columns: repeat(3, 1fr); }
