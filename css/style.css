@@ -47,8 +47,8 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Wallpaper mesh bergerak ---------- */
 .wallpaper { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 60%); }
-.wallpaper i { position: absolute; border-radius: 50%; filter: blur(64px); opacity: .92; }
+.wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.35) 60%, rgba(255,255,255,.5)); }
+.wallpaper i { position: absolute; border-radius: 50%; filter: blur(64px); opacity: .72; }
 .wallpaper i:nth-child(1) {
   width: 62vw; height: 62vw; top: -22vw; left: -18vw;
   background: radial-gradient(circle at 40% 40%, #7cc3ff, transparent 66%);
@@ -106,7 +106,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Hero ---------- */
 main { width: min(980px, 92vw); margin: 0 auto; }
-.hero { text-align: center; padding: 76px 0 24px; }
+.hero { text-align: center; padding: 56px 0 20px; }
 .status-pill {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: .82rem; font-weight: 600; color: var(--ink-soft);
