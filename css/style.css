@@ -97,6 +97,14 @@ img { display: block; max-width: 100%; }
 .island-nav a:hover { background: rgba(10,132,255,.12); color: var(--ink); }
 .island-nav a:active { transform: scale(.95); }
 .island-nav .nav-cta { background: var(--ink); color: #fff; margin-left: 4px; }
+.lang-toggle {
+  font-weight: 700; font-size: .8rem; color: var(--ink-soft);
+  border: 1px solid var(--stroke); background: rgba(255,255,255,.6);
+  padding: 7px 12px; border-radius: 999px; margin-left: 4px;
+  transition: background .18s, color .18s, transform .18s;
+}
+.lang-toggle:hover { background: rgba(255,255,255,.9); color: var(--ink); }
+.lang-toggle:active { transform: scale(.95); }
 .island-nav .nav-cta:hover { background: var(--accent); color: #fff; }
 .menu-toggle { display: none; flex-direction: column; gap: 5px; padding: 12px; }
 .menu-toggle span { width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .25s, opacity .25s; }

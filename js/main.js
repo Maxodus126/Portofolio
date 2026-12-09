@@ -5,8 +5,75 @@
 (function () {
   'use strict';
 
+  // ---- i18n ID/EN ----
+  var I18N = {
+    id: {
+      navWork: 'Aplikasi', navAbout: 'Tentang', navContact: 'Kontak',
+      heroStatus: 'Rilis & terbuka', heroSub: 'Aplikasi desktop Windows dan Android, dibuat dari nol.',
+      heroCta: 'Lihat aplikasi',
+      wRelLabel: 'Aplikasi rilis', wRelFoot: 'Windows & Android',
+      wLangLabel: 'Bahasa', wLangFoot: 'Native, tanpa framework berat',
+      wCodeLabel: 'Kode', wCodeMid: 'Open source',
+      secWork: 'Aplikasi', secWorkSub: 'Ketuk ikon untuk membuka situs proyek.',
+      secAbout: 'Tentang', secAboutSub: 'Saya menulis perangkat lunak yang benar-benar berjalan di desktop dan perangkat seluler, dekat dengan sistem operasi.',
+      aboutIntro: 'Tiap proyek dikerjakan dari nol: dari desain antarmuka hingga integrasi sistem, tanpa bergantung pada bloatware. Hasilnya aplikasi yang ringan, terbuka, dan langsung berfungsi. Semua kode sumber tersedia di GitHub.',
+      tRust: 'Dock, player, overlay', tCsharp: 'Panel kendali daya',
+      tKotlin: 'Android, Material 3', tTs: 'Plugin & marketplace',
+      tWin32: 'Dari nol, tanpa wrapper', tTauri: 'Desktop ringan',
+      secContact: 'Lihat kode sumbernya',
+      secContactSub: 'Semua proyek tersedia di GitHub. Jelajahi repositori, baca dokumentasi, atau coba sendiri.',
+      secContactCta: 'Kunjungi GitHub',
+      sheetOpen: 'Buka situs proyek', sheetClose: 'Tutup'
+    },
+    en: {
+      navWork: 'Apps', navAbout: 'About', navContact: 'Contact',
+      heroStatus: 'Released & open source', heroSub: 'Windows and Android desktop apps, built from scratch.',
+      heroCta: 'View apps',
+      wRelLabel: 'Released apps', wRelFoot: 'Windows & Android',
+      wLangLabel: 'Languages', wLangFoot: 'Native, no heavy frameworks',
+      wCodeLabel: 'Code', wCodeMid: 'Open source',
+      secWork: 'Apps', secWorkSub: 'Tap an icon to open the project site.',
+      secAbout: 'About', secAboutSub: 'I build software that truly runs on desktop and mobile, close to the operating system.',
+      aboutIntro: 'Every project is built from scratch: from interface design to system integration, without relying on bloatware. The result is lightweight, open, and ready-to-use software. All source code is available on GitHub.',
+      tRust: 'Dock, player, overlay', tCsharp: 'Power control panel',
+      tKotlin: 'Android, Material 3', tTs: 'Plugin & marketplace',
+      tWin32: 'From scratch, no wrapper', tTauri: 'Lightweight desktop',
+      secContact: 'See the source code',
+      secContactSub: 'All projects are available on GitHub. Explore the repos, read the docs, or try them yourself.',
+      secContactCta: 'Visit GitHub',
+      sheetOpen: 'Open project site', sheetClose: 'Close'
+    }
+  };
+  var LS_KEY = 'maxodus-lang';
+  var lang = 'id';
+  try {
+    var saved = localStorage.getItem(LS_KEY);
+    if (saved === 'en' || saved === 'id') lang = saved;
+    else lang = (navigator.language || 'id').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'id';
+  } catch (e) {}
+
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'id');
+    var dict = I18N[l];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    var toggle = document.getElementById('lang-toggle');
+    if (toggle) toggle.textContent = l === 'en' ? 'ID' : 'EN';
+    try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  }
+
   // Wait for DOM to be fully loaded
   document.addEventListener('DOMContentLoaded', function () {
+    applyLang(lang);
+    var langToggle = document.getElementById('lang-toggle');
+    if (langToggle) {
+      langToggle.addEventListener('click', function () {
+        applyLang(lang === 'en' ? 'id' : 'en');
+      });
+    }
     // Menu mobile
     var toggle = document.getElementById('menu-toggle');
     var nav = document.getElementById('site-nav');

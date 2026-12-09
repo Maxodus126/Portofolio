@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=43" />
+  <link rel="stylesheet" href="css/style.css?v=44" />
   <noscript><style>#menu-toggle{display:none}.island-nav{display:flex!important}</style></noscript>
 </head>
 <body>
@@ -24,28 +24,29 @@
       <span></span><span></span><span></span>
     </button>
     <nav class="island-nav" id="site-nav" aria-label="Navigasi utama">
-      <a href="#karya">Aplikasi</a>
-      <a href="#tentang">Tentang</a>
-      <a href="#kontak">Kontak</a>
+      <a href="#karya" data-i18n="navWork">Aplikasi</a>
+      <a href="#tentang" data-i18n="navAbout">Tentang</a>
+      <a href="#kontak" data-i18n="navContact">Kontak</a>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Ganti bahasa">EN</button>
       <a class="nav-cta" href="https://github.com/Maxodus126" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero">
-      <p class="status-pill"><span class="dot"></span>Rilis &amp; terbuka</p>
+      <p class="status-pill" data-i18n="heroStatus"><span class="dot"></span>Rilis &amp; terbuka</p>
       <h1>Maxodus</h1>
-      <p class="hero-sub">Aplikasi desktop Windows dan Android, dibuat dari nol.</p>
+      <p class="hero-sub" data-i18n="heroSub">Aplikasi desktop Windows dan Android, dibuat dari nol.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#karya">Lihat aplikasi</a>
+        <a class="btn btn-primary" href="#karya" data-i18n="heroCta">Lihat aplikasi</a>
         <a class="btn btn-ghost" href="https://github.com/Maxodus126" target="_blank" rel="noopener">GitHub</a>
       </div>
 
       <div class="widgets">
         <article class="widget widget-lg">
-          <span class="w-label">Aplikasi rilis</span>
+          <span class="w-label" data-i18n="wRelLabel">Aplikasi rilis</span>
           <span class="w-big">8</span>
-          <span class="w-foot">Windows &amp; Android</span>
+          <span class="w-foot" data-i18n="wRelFoot">Windows &amp; Android</span>
           <span class="w-orbs" aria-hidden="true">
             <i style="--i:0"><img src="assets/img/orb-winmac.png" alt=""></i>
             <i style="--i:1"><img src="assets/img/orb-ruina.png" alt=""></i>
@@ -53,13 +54,13 @@
           </span>
         </article>
         <article class="widget">
-          <span class="w-label">Bahasa</span>
+          <span class="w-label" data-i18n="wLangLabel">Bahasa</span>
           <span class="w-mid">Rust · C#<br>Kotlin · TS</span>
-          <span class="w-foot">Native, tanpa framework berat</span>
+          <span class="w-foot" data-i18n="wLangFoot">Native, tanpa framework berat</span>
         </article>
         <article class="widget widget-accent">
-          <span class="w-label">Kode</span>
-          <span class="w-mid">Open source</span>
+          <span class="w-label" data-i18n="wCodeLabel">Kode</span>
+          <span class="w-mid" data-i18n="wCodeMid">Open source</span>
           <span class="w-foot">GPL-3.0 &amp; MIT</span>
         </article>
       </div>
@@ -67,8 +68,8 @@
 
     <section class="section" id="karya">
       <div class="section-head">
-        <h2>Aplikasi</h2>
-        <p>Ketuk ikon untuk membuka situs proyek.</p>
+        <h2 data-i18n="secWork">Aplikasi</h2>
+        <p data-i18n="secWorkSub">Ketuk ikon untuk membuka situs proyek.</p>
       </div>
       <div class="app-grid">
         <a class="app" data-desc="Dock ala macOS dan bar menu untuk Windows 11, ditulis dari nol di atas Win32." href="https://maxodus126.github.io/WinMac/" target="_blank" rel="noopener">
@@ -116,32 +117,32 @@
 
     <section class="section" id="tentang">
       <div class="section-head">
-        <h2>Tentang</h2>
-        <p>Saya menulis perangkat lunak yang benar-benar berjalan di desktop dan perangkat seluler, dekat dengan sistem operasi.</p>
+        <h2 data-i18n="secAbout">Tentang</h2>
+        <p data-i18n="secAboutSub">Saya menulis perangkat lunak yang benar-benar berjalan di desktop dan perangkat seluler, dekat dengan sistem operasi.</p>
       </div>
       <div class="about-intro">
-        <p>
+        <p data-i18n="aboutIntro">
           Tiap proyek dikerjakan dari nol: dari desain antarmuka hingga integrasi sistem,
           tanpa bergantung pada bloatware. Hasilnya aplikasi yang ringan, terbuka, dan
           langsung berfungsi. Semua kode sumber tersedia di GitHub.
         </p>
       </div>
       <div class="tiles">
-        <div class="tile"><span class="tile-k">Rust</span><span class="tile-v">Dock, player, overlay</span></div>
-        <div class="tile"><span class="tile-k">C#</span><span class="tile-v">Panel kendali daya</span></div>
-        <div class="tile"><span class="tile-k">Kotlin</span><span class="tile-v">Android, Material 3</span></div>
-        <div class="tile"><span class="tile-k">TypeScript</span><span class="tile-v">Plugin &amp; marketplace</span></div>
-        <div class="tile"><span class="tile-k">Win32</span><span class="tile-v">Dari nol, tanpa wrapper</span></div>
-        <div class="tile"><span class="tile-k">Tauri</span><span class="tile-v">Desktop ringan</span></div>
+        <div class="tile"><span class="tile-k">Rust</span><span class="tile-v" data-i18n="tRust">Dock, player, overlay</span></div>
+        <div class="tile"><span class="tile-k">C#</span><span class="tile-v" data-i18n="tCsharp">Panel kendali daya</span></div>
+        <div class="tile"><span class="tile-k">Kotlin</span><span class="tile-v" data-i18n="tKotlin">Android, Material 3</span></div>
+        <div class="tile"><span class="tile-k">TypeScript</span><span class="tile-v" data-i18n="tTs">Plugin &amp; marketplace</span></div>
+        <div class="tile"><span class="tile-k">Win32</span><span class="tile-v" data-i18n="tWin32">Dari nol, tanpa wrapper</span></div>
+        <div class="tile"><span class="tile-k">Tauri</span><span class="tile-v" data-i18n="tTauri">Desktop ringan</span></div>
       </div>
     </section>
 
     <section class="section" id="kontak">
       <div class="contact-card">
         <span class="c-glyph" aria-hidden="true">◆</span>
-        <h2>Lihat kode sumbernya</h2>
-        <p>Semua proyek tersedia di GitHub. Jelajahi repositori, baca dokumentasi, atau coba sendiri.</p>
-        <a class="btn btn-primary" href="https://github.com/Maxodus126" target="_blank" rel="noopener">Kunjungi GitHub</a>
+        <h2 data-i18n="secContact">Lihat kode sumbernya</h2>
+        <p data-i18n="secContactSub">Semua proyek tersedia di GitHub. Jelajahi repositori, baca dokumentasi, atau coba sendiri.</p>
+        <a class="btn btn-primary" href="https://github.com/Maxodus126" target="_blank" rel="noopener" data-i18n="secContactCta">Kunjungi GitHub</a>
       </div>
     </section>
 
@@ -149,14 +150,14 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <h2 class="sheet-title" id="sheet-title">Nama</h2>
       <p class="sheet-desc">Deskripsi</p>
-      <a class="sheet-btn" href="#" target="_blank" rel="noopener">Buka situs proyek</a>
-      <button class="sheet-close" aria-label="Tutup">Tutup</button>
+      <a class="sheet-btn" href="#" target="_blank" rel="noopener" data-i18n="sheetOpen">Buka situs proyek</a>
+      <button class="sheet-close" aria-label="Tutup" data-i18n="sheetClose">Tutup</button>
     </section>
     <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 Maxodus <span class="ver-pill">v43</span></p>
+    <p>© 2026 Maxodus <span class="ver-pill">v44</span></p>
   </footer>
 
   <nav class="dock" aria-label="Dock proyek">
@@ -174,6 +175,6 @@
   </nav>
   <div class="home-indicator" aria-hidden="true"></div>
 
-  <script src="js/main.js?v=43"></script>
+  <script src="js/main.js?v=44"></script>
 </body>
 </html>
