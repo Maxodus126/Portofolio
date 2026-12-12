@@ -162,6 +162,30 @@ main { width: min(1000px, 92vw); margin: 0 auto; }
   animation: rise .8s .14s cubic-bezier(.2,.8,.2,1) both;
 }
 .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; animation: rise .8s .22s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---------- Glass ribbon accent on hero + buttons ---------- */
+.glass-ribbon {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 30px;
+  background: linear-gradient(135deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,.25) 70%, transparent 100%);
+  transform: translateX(-40px); opacity: .6; transition: transform .5s ease;
+}
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+  transform: translateX(-100%); transition: transform .6s ease, opacity .6s ease;
+}
+.btn-primary:hover::before { opacity: 1; transform: translateX(100%); }
+
+/* ---------- Spotlight text underline ---------- */
+.spotlight { position: relative; }
+.spotlight::after {
+  content: ""; position: absolute; left: 0; bottom: -6px; height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-3));
+  border-radius: 3px; transform: scaleX(0); transform-origin: left;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.spotlight:hover::after { transform: scaleX(1); }
+
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 .btn {
@@ -197,6 +221,18 @@ main { width: min(1000px, 92vw); margin: 0 auto; }
   background: linear-gradient(150deg, #0a84ff, #6a5cff);
   border-color: rgba(255,255,255,.35); color: #fff;
 }
+/* ---------- 3D tilt cards (JS sets --rx/--ry) ---------- */
+.card, .widget, .app { perspective: 900px; }
+.tilt {
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  transform-style: preserve-3d; will-change: transform;
+}
+.tilt[data-glow]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35) 0%, transparent 45%);
+  opacity: 0; transition: opacity .25s;
+}
+.tilt[data-glow]:hover::after { opacity: 1; }
 .widget-accent .w-label, .widget-accent .w-foot { color: rgba(255,255,255,.82); }
 .w-orbs { position: absolute; right: 16px; bottom: 16px; display: flex; }
 .w-orbs i {
