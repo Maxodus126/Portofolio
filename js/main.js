@@ -23,7 +23,11 @@
       secContact: 'Lihat kode sumbernya',
       secContactSub: 'Semua proyek tersedia di GitHub. Jelajahi repositori, baca dokumentasi, atau coba sendiri.',
       secContactCta: 'Kunjungi GitHub',
-      sheetOpen: 'Buka situs proyek', sheetClose: 'Tutup'
+      sheetOpen: 'Buka situs proyek', sheetClose: 'Tutup',
+      entryTitle: 'Selamat datang',
+      entrySub: 'Selamat datang di universum Maxodus.',
+      entryStart: 'MULAI',
+      entrySkip: 'Lewati'
     },
     en: {
       navWork: 'Apps', navAbout: 'About', navContact: 'Contact',
@@ -41,7 +45,11 @@
       secContact: 'See the source code',
       secContactSub: 'All projects are available on GitHub. Explore the repos, read the docs, or try them yourself.',
       secContactCta: 'Visit GitHub',
-      sheetOpen: 'Open project site', sheetClose: 'Close'
+      sheetOpen: 'Open project site', sheetClose: 'Close',
+      entryTitle: 'Welcome',
+      entrySub: 'Welcome to the Maxodus universe.',
+      entryStart: 'START',
+      entrySkip: 'Skip'
     }
   };
   var LS_KEY = 'maxodus-lang';
@@ -68,6 +76,17 @@
   // Wait for DOM to be fully loaded
   document.addEventListener('DOMContentLoaded', function () {
     applyLang(lang);
+
+    // Entry screen
+    var entry = document.getElementById('entry');
+    var entryStart = document.getElementById('entryStart');
+    var entrySkip = document.getElementById('entrySkip');
+    function enterSite() {
+      if (entry) { entry.classList.add('hidden'); entry.setAttribute('aria-hidden', 'true'); }
+    }
+    if (entryStart) entryStart.addEventListener('click', enterSite);
+    if (entrySkip) entrySkip.addEventListener('click', enterSite);
+
     var langToggle = document.getElementById('lang-toggle');
     if (langToggle) {
       langToggle.addEventListener('click', function () {
