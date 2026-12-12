@@ -60,6 +60,30 @@
     else lang = (navigator.language || 'id').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'id';
   } catch (e) {}
 
+  // ---- Loading screen ----
+  var loadStatus = document.getElementById('loadingStatus');
+  var loadBar = document.querySelector('.loading-bar span');
+  var loadingEl = document.getElementById('loading');
+  var loadSteps = [
+    'Memuat aset',
+    'Siapkan renderer',
+    'Siapkan antarmuka',
+    'Masuk ke dunia'
+  ];
+  var loadIdx = 0;
+  function tickLoading() {
+    if (!loadingEl || loadIdx >= loadSteps.length * 5) {
+      if (loadingEl) loadingEl.classList.add('hidden');
+      return;
+    }
+    loadIdx++;
+    var pct = Math.round((loadIdx / (loadSteps.length * 5)) * 100);
+    if (loadBar) loadBar.style.width = pct + '%';
+    if (loadStatus && loadIdx % 5 === 0) loadStatus.textContent = loadSteps[Math.floor((loadIdx - 1) / 5)] + '...';
+    setTimeout(tickLoading, 250);
+  }
+  if (loadingEl) tickLoading();
+
   function applyLang(l) {
     lang = l;
     document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'id');

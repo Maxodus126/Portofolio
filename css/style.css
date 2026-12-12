@@ -107,18 +107,15 @@ img { display: block; max-width: 100%; }
 .lang-toggle:active { transform: scale(.95); }
 .island-nav .nav-cta:hover { background: var(--accent); color: #fff; }
 
-/* ---------- Entry screen ---------- */
-.entry { position: fixed; inset: 0; z-index: 9999; background: var(--ink); display: grid; place-items: center; opacity: 1; transition: opacity .4s ease; }
-.entry.hidden { opacity: 0; pointer-events: none; }
-.entry-inner { text-align: center; padding: 60px 20px; }
-.entry-title { font-family: var(--font-display); font-size: 2.5rem; color: var(--ink); margin-bottom: 12px; }
-.entry-sub { font-size: 1.2rem; color: var(--ink-soft); margin-bottom: 24px; }
-.entry-buttons { display: flex; flex-direction: column; gap: 12px; }
-.entry-btn { font-family: var(--font-display); font-weight: 700; font-size: 1rem; padding: 12px 24px; border-radius: 12px; border: 2px solid var(--stroke); color: var(--ink); background: var(--glass); backdrop-filter: blur(10px); transition: transform .15s, background .15s, border-color .15s; }
-.entry-btn:hover { background: var(--glass-strong); border-color: var(--accent); }
-.entry-btn.secondary { background: transparent; border-color: var(--stroke); color: var(--ink); }
-.entry-btn.secondary:hover { background: var(--glass); }
-@media (max-width: 640px) { .entry-btn { width: 100%; padding: 14px; } }
+/* ---------- Loading screen ---------- */
+.loading { position: fixed; inset: 0; z-index: 9999; background: var(--ink); display: grid; place-items: center; opacity: 1; transition: opacity .5s ease, visibility .5s ease; }
+.loading.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+.loading-inner { text-align: center; }
+.loading-ring { width: 56px; height: 56px; border: 3px solid var(--stroke); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 24px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-status { font-family: var(--font-display); font-size: .9rem; color: var(--ink-soft); margin-bottom: 16px; }
+.loading-bar { width: 220px; height: 4px; background: var(--stroke); border-radius: 999px; overflow: hidden; margin: 0 auto; }
+.loading-bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-3)); border-radius: 999px; transition: width .2s ease; }
 .menu-toggle { display: none; flex-direction: column; gap: 5px; padding: 12px; }
 .menu-toggle span { width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .25s, opacity .25s; }
 .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
